@@ -1,20 +1,20 @@
 import { particleStyle } from './material.js';
 
-const button = document.querySelector('.portrait');
+const portrait = document.querySelector('.portrait');
+const canvas = portrait.querySelector('canvas');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
-const label = 'Álfar Smári’s rotating portrait';
 let angle = particleStyle.angle;
 let renderer;
 let visibilityFrame;
 let loading;
 let visible = false;
-let paused = motion.matches;
 let frame = 0;
 let lastTime = 0;
 
 function draw() {
   renderer.setVisibility(visibilityFrame(angle).points);
-  const size = Math.round(160 * Math.min(devicePixelRatio || 1, 2));
+  const width = canvas.clientWidth;
+  const size = Math.round(width * Math.min(devicePixelRatio || 1, 2));
   renderer.draw({
     yaw: angle,
     pitch: 0,
@@ -25,7 +25,7 @@ function draw() {
     contrast: particleStyle.contrast,
     zoom: particleStyle.framing,
     background: 'transparent',
-  }, size, 160);
+  }, size, width);
 }
 
 function animate(now) {
@@ -40,8 +40,7 @@ function syncPlayback() {
   cancelAnimationFrame(frame);
   frame = 0;
   lastTime = 0;
-  button.setAttribute('aria-label', (paused ? 'Play ' : 'Pause ') + label);
-  if (renderer && visible && !paused && !document.hidden) {
+  if (renderer && visible && !motion.matches && !document.hidden) {
     frame = requestAnimationFrame(animate);
   }
 }
@@ -54,32 +53,21 @@ async function loadPortrait() {
   ]);
   if (!response.ok) throw new Error('Portrait data failed to load');
   const points = await response.json();
-  const portrait = new view.PortraitRenderer(button.querySelector('canvas'));
-  portrait.setPoints(points);
+  renderer = new view.PortraitRenderer(canvas);
+  renderer.setPoints(points);
   visibilityFrame = masks.alfarVisibilityFrame;
-  renderer = portrait;
   renderer.onRestore = draw;
   draw();
+  portrait.classList.add('is-rendered');
 }
 
-button.addEventListener('click', () => {
-  paused = !paused;
-  syncPlayback();
-});
-motion.addEventListener('change', () => {
-  paused = motion.matches;
-  syncPlayback();
-});
+motion.addEventListener('change', syncPlayback);
 document.addEventListener('visibilitychange', syncPlayback);
-syncPlayback();
 
 new IntersectionObserver(([entry]) => {
   visible = entry.isIntersecting;
   if (visible && !loading) {
-    loading = loadPortrait().then(syncPlayback).catch(error => {
-      button.hidden = true;
-      console.error(error);
-    });
+    loading = loadPortrait().then(syncPlayback).catch(console.error);
   }
   syncPlayback();
-}, { rootMargin: '120px' }).observe(button);
+}, { rootMargin: '120px' }).observe(portrait);

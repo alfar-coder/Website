@@ -11,41 +11,36 @@
     <link rel="stylesheet" href="styles.css">
     <script src="gallery.js" defer></script>
     <script type="module" src="assets/portrait/spin.js"></script>
+    <script type="module" src="contact.js"></script>
   </head>
   <body>
-    <header class="intro text-column">
+    <header class="intro">
       <h1>Álfar Smári</h1>
       <p>Designer, Co-founder <a href="https://manneskja.com/">Manneskja</a></p>
     </header>
 
     <main class="portfolio">
-      <section class="biography text-column" aria-label="About Álfar">
-        <div class="biography-copy">
-          <p>I’m interested in the decisions that shape a product before it has an interface. What do people come here to do? What are we making harder than it needs to be?</p>
-          <p>Designing the screen is how I work through those questions.</p>
-        </div>
-        <p>Co-Founder of <a href="https://manneskja.com/">Manneskja</a></p>
+      <section class="biography text-column" aria-labelledby="biography-heading">
+        <h2 id="biography-heading">What could exist</h2>
+        <p>I like ideas that sound a little strange at first, then feel obvious once you’ve lived with them. I think about what it would be like to use them every day, and what they might change about the way we do things.</p>
+        <p>At some point I want to make a version I can try. It rarely feels exactly the way I imagined it. That’s usually when I find the part I want to keep working on.</p>
       </section>
 
       <section class="work-gallery" aria-label="Selected work, scroll horizontally" tabindex="0">
         <div class="work-strip">
-          <div class="work-item work-item--nolla is-centered">
-            <a class="work-card" href="https://manneskja.com/#nolla-title" aria-label="Nolla website design on Manneskja">
-              <img src="assets/projects/nolla-interior.png" width="1900" height="1155" alt="" decoding="async">
-              <div class="work-caption">
-                <h2>Nolla</h2>
-                <p>Website design</p>
-              </div>
+          <div class="work-item" aria-current="true">
+            <a class="work-card work-card--inset" href="https://manneskja.com/#nolla-title" aria-label="Nolla website design on Manneskja">
+              <img src="assets/projects/nolla-landing.png" width="620" height="373" alt="NollaMD symptom assistant landing page" decoding="async">
             </a>
           </div>
-          <div class="work-item work-item--snow">
-            <div class="work-card">
-              <img src="assets/projects/snow-emblem.png" width="1830" height="1028" alt="A rider and checkered flag traced into snow" decoding="async">
+          <div class="work-item">
+            <div class="work-card work-card--inset">
+              <img src="assets/projects/freepower-landing.png" width="1512" height="911" alt="FreePower wireless charging website" decoding="async" loading="lazy">
             </div>
           </div>
-          <div class="work-item work-item--corridor">
+          <div class="work-item">
             <div class="work-card">
-              <img src="assets/projects/teal-corridor.png" width="852" height="1024" alt="A teal corridor with sunlight falling across the floor" decoding="async">
+              <img src="assets/projects/nolla-mobile.png" width="4096" height="2304" alt="NollaMD mobile symptom chat and prescription screens" decoding="async" loading="lazy">
             </div>
           </div>
         </div>
@@ -57,20 +52,27 @@
           <a href="https://truffle.net/">Truffle</a>,
           <a href="https://www.nollahealth.com/">Nolla</a>,
           <a href="https://optivolt.com/">Optivolt</a>,
-          <a href="https://www.s-p.studio/">Special Projects</a>,
+          <a href="https://www.s-p.studio/">Special projects</a>,
           <a href="https://www.instagram.com/saint/">Saint</a>
         </p>
       </section>
     </main>
-    <footer class="portrait-footer text-column">
-      <button class="portrait" type="button" aria-label="Pause Álfar Smári’s rotating portrait">
-        <canvas width="320" height="320" aria-hidden="true"></canvas>
-      </button>
-      <nav class="details contact" aria-labelledby="connect-heading">
-        <h2 id="connect-heading">Connect</h2>
+    <footer class="portrait-footer">
+      <div class="portrait">
+        <img src="assets/portrait/still.png" width="2048" height="2048" alt="Álfar Smári’s particle portrait" decoding="async" loading="lazy">
+        <canvas width="220" height="220" role="img" aria-label="Álfar Smári’s particle portrait"></canvas>
+      </div>
+      <nav class="text-column details contact" aria-label="Contact">
         <ul>
           <li><a href="https://x.com/alfarsmari">X</a></li>
-          <li><a href="mailto:alfar@manneskja.is">Email</a></li>
+          <li class="contact-email">
+            <button class="email-copy" type="button" aria-label="Copy email address" aria-describedby="email-address">
+              <span class="email-label">Email</span>
+              <span id="email-address" class="email-address">alfar@manneskja.is</span>
+              <span class="email-confirmation" aria-hidden="true">Copied</span>
+            </button>
+            <span class="email-status" role="status"></span>
+          </li>
           <li><a href="https://www.instagram.com/alfars.is/">Instagram</a></li>
           <li><a href="https://www.cosmos.so/alfarsmari">Cosmos</a></li>
         </ul>

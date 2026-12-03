@@ -6,7 +6,6 @@ const clamp = (value, lower, upper) => Math.min(upper, Math.max(lower, value));
 
 let centers = [];
 let measuredWidth = 0;
-let renderedPosition = null;
 let active = 0;
 let frame = 0;
 let settlingTo = null;
@@ -18,26 +17,14 @@ function nearest(position) {
     Math.abs(center - position) < Math.abs(centers[closest] - position) ? index : closest, 0);
 }
 
-function updateEmphasis() {
+function updateActiveSlide() {
   // Native snapping can scroll during resize before the new centers are measured.
   if (gallery.clientWidth !== measuredWidth) return;
-  const position = gallery.scrollLeft;
-  if (position === renderedPosition) return;
-  renderedPosition = position;
-  const index = nearest(position);
-  if (index !== active) {
-    slides[active].classList.remove('is-centered');
-    slides[index].classList.add('is-centered');
-    active = index;
-  }
-
-  const spacing = centers[1] - centers[0];
-  slides.forEach((slide, index) => {
-    const proximity = clamp(1 - Math.abs(centers[index] - position) / spacing, 0, 1);
-    const emphasis = proximity * proximity * (3 - 2 * proximity);
-    slide.style.setProperty('--card-scale', 1 + 0.036 * emphasis);
-    slide.style.setProperty('--glow-opacity', emphasis ** 1.35);
-  });
+  const index = nearest(gallery.scrollLeft);
+  if (index === active) return;
+  slides[active].removeAttribute('aria-current');
+  slides[index].setAttribute('aria-current', 'true');
+  active = index;
 }
 
 function stopSpring() {
@@ -58,7 +45,7 @@ function settle(index, releaseSpeed = 0) {
     gallery.classList.remove('is-interacting');
     settlingTo = null;
     frame = 0;
-    updateEmphasis();
+    updateActiveSlide();
   }
 
   if (reduceMotion.matches || Math.abs(displacement) < 1) {
@@ -84,7 +71,7 @@ function settle(index, releaseSpeed = 0) {
       return;
     }
     gallery.scrollLeft = target + distance;
-    updateEmphasis();
+    updateActiveSlide();
     frame = requestAnimationFrame(animate);
   }
 
@@ -101,7 +88,6 @@ function measure() {
     return Math.round(card.left - viewport.left + gallery.scrollLeft + (card.width - viewport.width) / 2);
   });
   measuredWidth = width;
-  renderedPosition = null;
 
   stopSpring();
   if (gesture?.dragging) suppressClick = true;
@@ -109,12 +95,12 @@ function measure() {
   gallery.classList.add('is-interacting');
   gallery.scrollLeft = centers[keep];
   gallery.classList.remove('is-interacting', 'is-dragging');
-  updateEmphasis();
+  updateActiveSlide();
 }
 
 measure();
 new ResizeObserver(measure).observe(gallery);
-gallery.addEventListener('scroll', updateEmphasis, { passive: true });
+gallery.addEventListener('scroll', updateActiveSlide, { passive: true });
 
 strip.addEventListener('pointerdown', event => {
   // Touch and pen use the browser's native momentum and directional scrolling.

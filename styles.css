@@ -20,7 +20,6 @@
   --card-gap: 24px;
   --section-gap: 80px;
   --card-radius: 32px;
-  --card-shade: linear-gradient(to bottom, transparent 53.255%, #000);
 }
 
 * { box-sizing: border-box; }
@@ -32,10 +31,10 @@ a:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; border-r
 
 .intro {
   display: grid;
-  align-content: center;
-  gap: 4px;
+  place-content: center;
   min-height: min(900px, 100svh);
-  padding-block: var(--gutter);
+  padding: var(--gutter);
+  text-align: center;
 }
 
 .intro p, .biography, .details p, .details ul { color: var(--muted); }
@@ -49,30 +48,27 @@ a:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; border-r
 .text-column {
   position: relative;
   z-index: 1;
-  width: min(var(--card-width), 100% - 2 * var(--gutter));
+  width: min(var(--text-width), 100% - 2 * var(--gutter));
   margin-inline: auto;
   text-align: start;
 }
 
-.biography, .details { display: grid; }
-.biography { gap: 40px; }
-.biography-copy { display: grid; gap: 20px; }
-.biography-copy, .clients p { max-inline-size: var(--text-width); }
-.details { gap: 20px; }
+.biography, .details { display: grid; gap: 20px; }
 .details ul { list-style: none; padding: 0; }
 .clients a {
-  color: #666;
   white-space: nowrap;
 }
 .clients a:is(:hover, :focus-visible) {
   color: #000;
 }
+.contact.text-column { width: min(480px, 100% - 2 * var(--gutter)); }
 .contact ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  justify-content: center;
+  gap: 4px;
 }
-.contact a {
+.contact :is(a, button) {
   display: grid;
   place-items: center;
   min-width: 40px;
@@ -84,34 +80,96 @@ a:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; border-r
   border-radius: 999px;
 }
 .contact li:first-child a { width: 40px; padding-inline: 0; }
-.contact a:focus-visible {
-  border-radius: 999px;
-  outline-color: #111;
+.contact :is(a, button):focus-visible {
+  outline: 1px solid #111;
+  outline-offset: 4px;
 }
 
-.contact a:is(:focus-visible, :active) {
+.contact :is(a, button):is(:focus-visible, :active) {
   color: #fff;
   background-color: #111;
 }
 
+.contact-email { position: relative; }
+.contact .email-copy {
+  --label-opacity: 1;
+  --address-opacity: 0;
+  --confirmation-opacity: 0;
+  position: relative;
+  inline-size: 4.5em;
+  padding-inline: 0;
+  overflow: hidden;
+  font: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+.email-copy > span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  translate: 0 calc(4px * (1 - var(--opacity)));
+  opacity: var(--opacity);
+}
+.email-label { --opacity: var(--label-opacity); }
+.email-address { --opacity: var(--address-opacity); }
+.email-confirmation { --opacity: var(--confirmation-opacity); }
+
+.contact .email-copy:is(:focus-visible, .copy-unavailable):not(.is-copied) {
+  --label-opacity: 0;
+  --address-opacity: 1;
+  inline-size: 12em;
+}
+.email-copy.copy-unavailable .email-address {
+  pointer-events: auto;
+  user-select: text;
+}
+.contact .email-copy.is-copied {
+  --label-opacity: 0;
+  --confirmation-opacity: 1;
+  inline-size: 5.5em;
+  color: #fff;
+  background: #111;
+}
+.email-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 @media (hover: hover) {
-  .contact a:hover {
+  .contact :is(a, button):hover {
     color: #fff;
     background-color: #111;
+  }
+  .contact .email-copy:hover:not(.is-copied) {
+    --label-opacity: 0;
+    --address-opacity: 1;
+    inline-size: 12em;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .contact a {
+  .contact :is(a, button) {
     transition: background-color 180ms ease-out, color 180ms ease-out,
       translate 220ms cubic-bezier(0.2, 0, 0, 1), scale 150ms ease-out;
   }
+  .contact .email-copy {
+    transition: inline-size 400ms cubic-bezier(0.22, 1.3, 0.45, 1),
+      background-color 180ms ease-out, color 180ms ease-out,
+      translate 220ms cubic-bezier(0.2, 0, 0, 1), scale 150ms ease-out;
+  }
+  .email-copy > span { transition: opacity 160ms ease-out, translate 230ms cubic-bezier(0.2, 0, 0, 1); }
 
   @media (hover: hover) {
-    .contact a:hover { translate: 0 -2px; }
+    .contact :is(a, button):hover { translate: 0 -2px; }
   }
 
-  .contact a:active {
+  .contact :is(a, button):active {
     translate: 0 0;
     scale: 0.96;
   }
@@ -120,31 +178,34 @@ a:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; border-r
 .portrait-footer {
   --portrait-gap: 80px;
   display: grid;
-  justify-items: start;
+  justify-items: center;
   gap: var(--portrait-gap);
-  padding-block: var(--portrait-gap) 80px;
+  padding-block: var(--portrait-gap) 120px;
 }
 .portrait {
-  display: grid;
-  place-items: center;
-  width: 160px;
+  position: relative;
+  width: 110px;
   aspect-ratio: 1;
-  padding: 0;
+  overflow: hidden;
   border: 1px solid rgb(0 0 0 / 4%);
   border-radius: 50%;
-  background: transparent;
-  cursor: pointer;
 }
-.portrait canvas { width: 100%; height: 100%; display: block; }
-.portrait[hidden] { display: none; }
-.portrait:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
+.portrait img {
+  position: absolute;
+  top: -2.73%;
+  left: -8.57%;
+  width: 117.13%;
+  height: 117.13%;
+}
+.portrait canvas { display: block; width: 100%; height: 100%; visibility: hidden; }
+.portrait.is-rendered img { display: none; }
+.portrait.is-rendered canvas { visibility: visible; }
 
 .work-gallery {
-  --glow-bleed: 150px;
+  --shadow-bleed: 48px;
   container-type: inline-size;
-  /* The glow needs space above and below without moving the surrounding text. */
-  padding-block: var(--glow-bleed);
-  margin-block: calc(-1 * var(--glow-bleed));
+  padding-block: var(--shadow-bleed);
+  margin-block: calc(-1 * var(--shadow-bleed));
   overflow-x: auto;
   scrollbar-width: none;
   scroll-snap-type: x mandatory;
@@ -168,84 +229,27 @@ a:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; border-r
 .work-gallery.is-dragging .work-card { cursor: inherit; }
 
 .work-item {
-  --photo-position: center;
-  position: relative;
   width: var(--slide-width);
   flex: none;
   aspect-ratio: 712 / 432.821;
   scroll-snap-align: center;
   scroll-snap-stop: always;
 }
-.work-item--nolla { --photo: url("assets/projects/nolla-interior.png"); }
-.work-item--snow { --photo: url("assets/projects/snow-emblem.png"); }
-.work-item--corridor {
-  --photo: url("assets/projects/teal-corridor.png");
-  --photo-position: 50% 56%;
-}
-
-.work-item::before {
-  position: absolute;
-  inset: 0;
-  border-radius: var(--card-radius);
-  background: var(--photo) var(--photo-position) / cover;
-  filter: blur(50px);
-  opacity: var(--glow-opacity, 0);
-  transform: scale(var(--card-scale, 1));
-  content: "";
-  pointer-events: none;
-}
-.work-item--nolla::before { background-image: var(--card-shade), var(--photo); }
-.work-item.is-centered { --glow-opacity: 1; --card-scale: 1.036; }
 
 .work-card {
-  position: relative;
-  display: block;
+  display: grid;
+  place-items: center;
   height: 100%;
   overflow: hidden;
+  border: 1px solid rgb(0 0 0 / 4%);
   border-radius: var(--card-radius);
-  background: #f5f5f5;
-  box-shadow: 0 4px 24px rgb(0 0 0 / 4%);
-  transform: scale(var(--card-scale, 1));
+  background: #fff;
+  box-shadow: 0 0 24px rgb(0 0 0 / 4%);
 }
 
-.work-card img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--photo-position); }
-.work-item--nolla .work-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--card-shade);
-  pointer-events: none;
-}
-
-.work-card:focus-visible { outline: 2px solid #fff; outline-offset: -5px; border-radius: var(--card-radius); }
-
-.work-caption {
-  position: absolute;
-  z-index: 1;
-  inset: auto 24px 24px;
-  color: #fff;
-  text-align: start;
-}
-
-.work-caption p:last-child { color: rgb(255 255 255 / 40%); }
-
-@media (prefers-reduced-motion: reduce) {
-  .work-item::before, .work-card { transform: none; }
-}
-
-@media (max-width: 600px), (hover: none) and (pointer: coarse) {
-  .work-item--nolla { --mobile-glow: url("assets/projects/nolla-glow.webp"); }
-  .work-item--snow { --mobile-glow: url("assets/projects/snow-emblem-glow.webp"); }
-  .work-item--corridor { --mobile-glow: url("assets/projects/teal-corridor-glow.webp"); }
-
-  .work-item::before {
-    /* The pre-rendered glow extends past the card without changing its scroll bounds. */
-    border-image: var(--mobile-glow) 0 fill / 0 / var(--glow-bleed);
-    background: none;
-    filter: none;
-    transform: none;
-  }
-}
+.work-card img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.work-card--inset img { width: 87.32%; height: auto; }
+.work-card:focus-visible { outline-offset: -5px; border-radius: var(--card-radius); }
 
 @media (max-width: 600px) {
   :root {
@@ -255,7 +259,5 @@ a:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; border-r
     --card-radius: 24px;
   }
 
-  .biography { gap: 32px; }
-  .contact ul { gap: 8px; }
-  .work-caption { inset: auto 16px 16px; }
+  .portrait-footer { padding-bottom: 80px; }
 }
