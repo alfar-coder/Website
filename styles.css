@@ -187,6 +187,44 @@ a:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
 
 .project-open:is(:hover, :focus-visible) { background-color: rgb(34 34 34 / 80%); }
 
+.project-track { display: none; }
+
+.project-reel.is-ready { display: grid; grid-template-columns: minmax(0, 1fr); }
+.project-reel.is-ready .project-viewport,
+.project-reel.is-ready .project-track { grid-area: 1 / 1; }
+.project-reel.is-ready .project-track { display: block; pointer-events: none; }
+
+.project-reel.is-ready .project-viewport {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  min-block-size: 100vh;
+  min-block-size: 100dvh;
+  isolation: isolate;
+  overflow: clip;
+}
+
+.project-reel.is-ready .project-screen {
+  position: absolute;
+  inset: 0;
+  isolation: auto;
+  overflow: visible;
+  scroll-snap-align: none;
+  pointer-events: none;
+}
+
+.project-reel.is-ready .project-screen--freepower .project-backdrop {
+  opacity: var(--backdrop-mix, 0);
+}
+
+.project-reel.is-ready .project-stage {
+  opacity: var(--card-opacity, 0);
+  visibility: var(--card-visibility, hidden);
+  transform: translateY(var(--card-offset, 0px)) scale(var(--card-scale, 1));
+}
+
+.project-reel.is-ready .project-screen:not([inert]) .project-open { pointer-events: auto; }
+
 @media (max-width: 875px) {
   .project-open {
     top: 10px;

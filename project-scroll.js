@@ -1,4 +1,7 @@
-const panels = [...document.querySelectorAll('.snap-panel')];
+const reel = document.querySelector('.project-reel');
+const projects = [...reel.querySelectorAll('.project-screen')];
+const stops = [...reel.querySelectorAll('.project-track .snap-panel')];
+const panels = [document.querySelector('.intro'), ...stops];
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const wheelThreshold = 24;
 const gesturePause = 180;
@@ -7,6 +10,49 @@ let scrollTarget = null;
 let wheelTravel = 0;
 let lastDirection = 0;
 let gestureTimeout;
+let renderFrame = 0;
+let renderedProgress = null;
+let activeProject = null;
+
+function renderProjects() {
+  renderFrame = 0;
+  const first = stops[0].getBoundingClientRect();
+  const distance = stops[1].getBoundingClientRect().top - first.top;
+  const progress = Math.min(1, Math.max(0, -first.top / distance));
+  const position = reducedMotion.matches ? Math.round(progress) : progress;
+  if (position === renderedProgress) return;
+  renderedProgress = position;
+
+  const mix = position * position * (3 - 2 * position);
+  reel.style.setProperty('--backdrop-mix', mix);
+
+  const nextActive = Math.round(position);
+  if (activeProject !== nextActive) {
+    if (projects[activeProject]?.contains(document.activeElement)) {
+      reel.focus({ preventScroll: true });
+    }
+    projects.forEach((project, index) => { project.inert = index !== nextActive; });
+    activeProject = nextActive;
+  }
+
+  projects.forEach((project, index) => {
+    const offset = index - position;
+    const opacity = index === 0 ? 1 - mix : mix;
+    project.style.setProperty('--card-opacity', opacity);
+    project.style.setProperty('--card-visibility', opacity === 0 ? 'hidden' : 'visible');
+    project.style.setProperty('--card-offset', `${offset * 64}px`);
+    project.style.setProperty('--card-scale', 1 - Math.abs(offset) * 0.02);
+  });
+}
+
+function queueRender() {
+  if (!renderFrame) renderFrame = requestAnimationFrame(renderProjects);
+}
+
+reel.classList.add('is-ready');
+renderProjects();
+window.addEventListener('resize', queueRender, { passive: true });
+reducedMotion.addEventListener('change', queueRender);
 
 function nearestPanel() {
   return panels.reduce((nearest, panel, index) =>
@@ -49,6 +95,7 @@ window.addEventListener('wheel', event => {
 }, { passive: false });
 
 window.addEventListener('scroll', () => {
+  queueRender();
   if (scrollTarget !== null && Math.abs(panels[scrollTarget].getBoundingClientRect().top) < 1) {
     scrollTarget = null;
   }
