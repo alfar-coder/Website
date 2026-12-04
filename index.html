@@ -3,17 +3,16 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Álfar Smári, designer and co-founder of Manneskja. Selected projects for Nolla and FreePower.">
+    <meta name="description" content="Álfar Smári, designer and co-founder of Manneskja. Selected work for Nolla.">
     <meta name="theme-color" content="#ffffff">
     <title>Álfar Smári — Designer</title>
     <link rel="icon" type="image/png" href="Favicon.png">
     <link rel="preload" href="assets/fonts/SuisseIntl-Book.otf" as="font" type="font/otf" crossorigin>
     <link rel="stylesheet" href="styles.css">
-    <script type="module" src="project-scroll.js"></script>
     <script type="module" src="assets/portrait/spin.js"></script>
   </head>
   <body>
-    <header class="intro snap-panel">
+    <header class="intro">
       <div class="portrait">
         <img src="assets/portrait/still.png" width="2048" height="2048" alt="Álfar Smári’s particle portrait" decoding="async">
         <canvas width="220" height="220" role="img" aria-label="Álfar Smári’s particle portrait"></canvas>
@@ -24,52 +23,36 @@
       </div>
     </header>
 
-    <main class="project-reel" aria-label="Selected projects" tabindex="-1">
-      <div class="project-viewport">
-        <section class="project-screen snap-panel" aria-labelledby="nolla-title">
-          <div class="project-backdrop" aria-hidden="true">
-            <img src="assets/projects/nolla-backdrop.png" width="3024" height="1800" alt="" decoding="async">
-          </div>
-          <div class="project-stage">
-            <div class="project-card">
-              <div class="project-meta">
-                <p class="project-year">2026</p>
-                <h2 id="nolla-title">Nolla</h2>
-              </div>
-              <div class="project-media">
-                <img src="assets/projects/nolla-feature.png" width="552" height="332" alt="NollaMD symptom assistant landing page" decoding="async">
-              </div>
-            </div>
-            <a class="project-open" href="https://manneskja.com/#nolla-title" aria-label="View the Nolla project on Manneskja">
-              <img src="assets/projects/project-plus.svg" width="24" height="24" alt="">
-            </a>
-          </div>
-        </section>
+    <main class="project-stack" aria-label="Selected work">
+      <article class="project-card">
+        <div class="project-meta">
+          <p class="project-year">2026</p>
+          <h2>Nolla</h2>
+        </div>
+        <div class="project-media">
+          <img class="project-orb" src="assets/projects/nolla-orb.png" width="180" height="181" alt="Translucent yellow and blue orb" decoding="async">
+        </div>
+      </article>
 
-        <section class="project-screen project-screen--freepower snap-panel" aria-labelledby="freepower-title">
-          <div class="project-backdrop" aria-hidden="true">
-            <img src="assets/projects/freepower-backdrop.png" width="1440" height="946" alt="" decoding="async">
-          </div>
-          <div class="project-stage">
-            <div class="project-card">
-              <div class="project-meta">
-                <p class="project-year">2026</p>
-                <h2 id="freepower-title">FreePower</h2>
-              </div>
-              <div class="project-media">
-                <img src="assets/projects/freepower-landing.png" width="1512" height="911" alt="FreePower wireless charging website" decoding="async">
-              </div>
-            </div>
-            <a class="project-open" href="https://manneskja.com/#freepower-title" aria-label="View the FreePower project on Manneskja">
-              <img src="assets/projects/project-plus.svg" width="24" height="24" alt="">
-            </a>
-          </div>
-        </section>
-      </div>
-      <div class="project-track" aria-hidden="true">
-        <div class="snap-panel"></div>
-        <div class="snap-panel"></div>
-      </div>
+      <article class="project-card">
+        <div class="project-meta">
+          <p class="project-year">2026</p>
+          <h2>Nolla</h2>
+        </div>
+        <div class="project-media">
+          <img src="assets/projects/nolla-vector.svg" width="160" height="133" alt="White geometric mark" decoding="async">
+        </div>
+      </article>
+
+      <article class="project-card">
+        <div class="project-meta">
+          <p class="project-year">2026</p>
+          <h2>Nolla</h2>
+        </div>
+        <div class="project-media">
+          <img src="assets/projects/nolla-wordmark.svg" alt="PIQY wordmark" decoding="async">
+        </div>
+      </article>
     </main>
   </body>
 </html>
