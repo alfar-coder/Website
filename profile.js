@@ -109,12 +109,13 @@ window.addEventListener('keydown', event => {
 
 function sizeExpansion(item) {
   const content = item.querySelector('.expander-content');
-  const { top, left, width } = item.getBoundingClientRect();
+  const { top, left, width, height } = item.getBoundingClientRect();
   const expandedHeight = content.offsetHeight + 2;
   const expandedWidth = content.offsetWidth + 2;
   const center = left + width / 2;
   const targetLeft = Math.min(Math.max(center - expandedWidth / 2, 16), innerWidth - expandedWidth - 16);
-  const targetTop = Math.max(16, Math.min(top, innerHeight - expandedHeight - 16));
+  const alignedTop = profile.classList.contains('is-stacked') ? top : top + (height - expandedHeight) / 2;
+  const targetTop = Math.max(16, Math.min(alignedTop, innerHeight - expandedHeight - 16));
 
   item.style.setProperty('--expanded-height', `${expandedHeight}px`);
   item.style.setProperty('--expanded-x', `${targetLeft + expandedWidth / 2 - center}px`);
