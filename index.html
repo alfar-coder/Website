@@ -3,56 +3,51 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Álfar Smári, designer and co-founder of Manneskja. Selected work for Nolla.">
     <meta name="theme-color" content="#ffffff">
+    <meta name="description" content="Álfar Smári, designer and co-founder of Manneskja. Selected work in design and motion.">
     <title>Álfar Smári — Designer</title>
     <link rel="icon" type="image/png" href="Favicon.png">
     <link rel="preload" href="assets/fonts/SuisseIntl-Book.otf" as="font" type="font/otf" crossorigin>
     <link rel="stylesheet" href="styles.css">
-    <script type="module" src="assets/portrait/spin.js"></script>
+    <script type="module" src="work-scroll.js"></script>
   </head>
   <body>
-    <header class="intro">
-      <div class="portrait">
-        <img src="assets/portrait/still.png" width="2048" height="2048" alt="Álfar Smári’s particle portrait" decoding="async">
-        <canvas width="220" height="220" role="img" aria-label="Álfar Smári’s particle portrait"></canvas>
+    <main class="work" aria-label="Selected work">
+      <div class="work-viewport">
+        <header class="intro">
+          <h1>Álfar Smári</h1>
+          <p>Designer, Co-founder <a href="https://manneskja.com/">Manneskja</a></p>
+        </header>
+
+        <div class="work-frame" tabindex="-1">
+          <figure class="work-slide is-active" aria-label="Jetson ONE">
+            <img class="work-wide" src="assets/work/jetson.png" width="1100" height="663" alt="Jetson ONE aircraft product page with a photograph of the aircraft on a runway" fetchpriority="high">
+          </figure>
+
+          <figure class="work-slide" aria-label="Manneskja keychain">
+            <img class="work-square" src="assets/work/keychain.png" width="4000" height="4000" alt="Silver Manneskja keychain on white" decoding="async">
+          </figure>
+
+          <figure class="work-slide" aria-label="Truffle">
+            <img class="work-wide" src="assets/work/truffle.png" width="1100" height="663" alt="Truffle conversation interface in a desktop mockup" decoding="async">
+          </figure>
+
+          <figure class="work-slide" aria-label="Optivolt">
+            <div class="work-phones">
+              <img src="assets/work/optivolt-home.png" width="683" height="1396" alt="Optivolt solar generation dashboard" decoding="async">
+              <img src="assets/work/optivolt-panels.png" width="342" height="698" alt="Optivolt panel performance and diagnostics" decoding="async">
+            </div>
+          </figure>
+
+          <figure class="work-slide" aria-label="Manneskja wallet">
+            <video src="assets/work/manneskja-wallet-final-60fps.mp4" poster="assets/work/wallet-poster.jpg" aria-label="Manneskja wallet animation" controls muted loop playsinline preload="none"></video>
+          </figure>
+
+          <figure class="work-slide" aria-label="Studio desks">
+            <video src="assets/work/studio-desks-turntable2.mp4" poster="assets/work/desks-poster.jpg" aria-label="Studio desks turntable animation" controls muted loop playsinline preload="none"></video>
+          </figure>
+        </div>
       </div>
-      <div>
-        <h1>Álfar Smári</h1>
-        <p>Designer, Co-founder <a href="https://manneskja.com/">Manneskja</a></p>
-      </div>
-    </header>
-
-    <main class="project-stack" aria-label="Selected work">
-      <article class="project-card">
-        <div class="project-meta">
-          <p class="project-year">2026</p>
-          <h2>Nolla</h2>
-        </div>
-        <div class="project-media">
-          <img class="project-orb" src="assets/projects/nolla-orb.png" width="180" height="181" alt="Translucent yellow and blue orb" decoding="async">
-        </div>
-      </article>
-
-      <article class="project-card">
-        <div class="project-meta">
-          <p class="project-year">2026</p>
-          <h2>Nolla</h2>
-        </div>
-        <div class="project-media">
-          <img src="assets/projects/nolla-vector.svg" width="160" height="133" alt="White geometric mark" decoding="async">
-        </div>
-      </article>
-
-      <article class="project-card">
-        <div class="project-meta">
-          <p class="project-year">2026</p>
-          <h2>Nolla</h2>
-        </div>
-        <div class="project-media">
-          <img src="assets/projects/nolla-wordmark.svg" alt="PIQY wordmark" decoding="async">
-        </div>
-      </article>
     </main>
   </body>
 </html>
