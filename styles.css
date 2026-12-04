@@ -218,9 +218,9 @@ a:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
 }
 
 .project-reel.is-ready .project-stage {
-  opacity: var(--card-opacity, 0);
   visibility: var(--card-visibility, hidden);
-  transform: translateY(var(--card-offset, 0px)) scale(var(--card-scale, 1));
+  /* Move from the viewport center until the whole card clears the edge. */
+  transform: translateY(calc(var(--card-offset, 0) * (50dvh + 50% + 24px)));
 }
 
 .project-reel.is-ready .project-screen:not([inert]) .project-open { pointer-events: auto; }

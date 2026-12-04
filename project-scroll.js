@@ -37,11 +37,8 @@ function renderProjects() {
 
   projects.forEach((project, index) => {
     const offset = index - position;
-    const opacity = index === 0 ? 1 - mix : mix;
-    project.style.setProperty('--card-opacity', opacity);
-    project.style.setProperty('--card-visibility', opacity === 0 ? 'hidden' : 'visible');
-    project.style.setProperty('--card-offset', `${offset * 64}px`);
-    project.style.setProperty('--card-scale', 1 - Math.abs(offset) * 0.02);
+    project.style.setProperty('--card-offset', offset);
+    project.style.setProperty('--card-visibility', Math.abs(offset) === 1 ? 'hidden' : 'visible');
   });
 }
 
