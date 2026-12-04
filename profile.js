@@ -6,6 +6,23 @@ const expanders = [...profile.querySelectorAll('.expander')];
 const layoutItems = [portrait, identityCopy, ...expanders];
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
+const splash = document.querySelector('.brand-splash');
+
+function dismissSplash() {
+  splash.hidden = true;
+  document.removeEventListener('keydown', skipSplash);
+}
+
+function skipSplash(event) {
+  if (event.key === 'Escape' || event.key === 'Tab') dismissSplash();
+}
+
+splash.addEventListener('click', dismissSplash);
+splash.addEventListener('animationend', event => {
+  if (event.target === splash) dismissSplash();
+});
+document.addEventListener('keydown', skipSplash);
+
 let layoutAnimations = [];
 let active;
 let activationMode;

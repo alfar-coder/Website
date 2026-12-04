@@ -25,6 +25,43 @@ h1, h2, button { font: inherit; }
 a { color: inherit; text-decoration: none; }
 :is(a, button):focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
 
+.brand-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  animation: splash-exit 240ms ease-in 1425ms both;
+}
+
+.brand-splash[hidden] { display: none; }
+
+.brand-splash img {
+  display: block;
+  width: min(640px, 68vw, 116svh);
+  height: auto;
+  /* The reference rise sampled at 100 ms intervals for a single mark. */
+  animation: splash-rise 1500ms linear(0, .27079, .69639, .98933, 1.10247,
+    1.0986, 1.05317, 1.01263, .992, .98794, .99182, .9969, 1.00017, 1.0013,
+    1.00114, 1) 50ms both;
+}
+
+@keyframes splash-rise {
+  from { transform: translateY(20svh); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes splash-exit {
+  from { opacity: 1; }
+  to { opacity: 0; visibility: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-splash { animation: splash-exit 500ms steps(1, end) both; }
+  .brand-splash img { animation: none; }
+}
+
 .profile-viewport {
   display: grid;
   place-items: center;
@@ -53,6 +90,7 @@ a { color: inherit; text-decoration: none; }
   gap: 19px;
 }
 
+.profile:not(.is-stacked) .identity { grid-area: 1 / 2; }
 .is-stacked .identity { grid-column: 1 / -1; }
 
 .identity-copy {
