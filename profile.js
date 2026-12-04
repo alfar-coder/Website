@@ -5,6 +5,8 @@ const identityCopy = document.querySelector('.identity-copy');
 const expanders = [...profile.querySelectorAll('.expander')];
 const layoutItems = [portrait, identityCopy, ...expanders];
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const compact = matchMedia('(max-width: 859px)');
+const appearances = ['light', 'dark', 'borderless'];
 
 const splash = document.querySelector('.brand-splash');
 
@@ -31,23 +33,22 @@ let swipeStart;
 let lastSwipe = -Infinity;
 let wheelTravel = 0;
 let wheelTime = 0;
+let waitForPointerMove = false;
 
-function setStacked(stacked) {
+function setStacked(stacked, animate = true) {
   if (active || profile.classList.contains('is-stacked') === stacked) return;
 
-  const first = layoutItems.map(item => ({
+  const first = animate && !reducedMotion.matches ? layoutItems.map(item => ({
     rect: item.getBoundingClientRect(),
     opacity: getComputedStyle(item).opacity,
-  }));
+  })) : null;
   layoutAnimations.forEach(animation => animation.cancel());
 
   if (!stacked && identityCopy.contains(document.activeElement)) portrait.focus({ preventScroll: true });
   profile.classList.toggle('is-stacked', stacked);
-  portrait.setAttribute('aria-expanded', String(stacked));
-  portrait.setAttribute('aria-label', stacked ? 'Hide profile' : 'Show profile');
   identityCopy.inert = !stacked;
 
-  if (reducedMotion.matches) return;
+  if (!first) return;
   layoutAnimations = layoutItems.map((item, index) => {
     const last = item.getBoundingClientRect();
     const { rect, opacity } = first[index];
@@ -58,7 +59,19 @@ function setStacked(stacked) {
   });
 }
 
-portrait.addEventListener('click', () => setStacked(!profile.classList.contains('is-stacked')));
+portrait.addEventListener('click', event => {
+  const next = (appearances.indexOf(profile.dataset.appearance) + 1) % appearances.length;
+  const appearance = appearances[next];
+  const label = `Switch to ${appearances[(next + 1) % appearances.length]} style`;
+
+  waitForPointerMove = event.detail > 0;
+  closeExpansion();
+  setStacked(false, false);
+  profile.dataset.appearance = appearance;
+  portrait.setAttribute('aria-label', label);
+  portrait.title = label;
+  if (appearance === 'dark') openExpansion(expanders[0], 'press');
+});
 
 viewport.addEventListener('pointerdown', event => {
   if (!event.isPrimary || event.button !== 0) return;
@@ -109,13 +122,16 @@ window.addEventListener('keydown', event => {
 
 function sizeExpansion(item) {
   const content = item.querySelector('.expander-content');
-  const { top, left, width, height } = item.getBoundingClientRect();
+  const { top, left, width } = item.getBoundingClientRect();
+  const circleHeight = item.querySelector('.panel-trigger').offsetHeight;
   const expandedHeight = content.offsetHeight + 2;
   const expandedWidth = content.offsetWidth + 2;
-  const center = left + width / 2;
+  const stacked = profile.classList.contains('is-stacked');
+  const compactDark = compact.matches && profile.dataset.appearance === 'dark' && !stacked;
+  const center = compactDark ? innerWidth / 2 : left + width / 2;
   const targetLeft = Math.min(Math.max(center - expandedWidth / 2, 16), innerWidth - expandedWidth - 16);
-  const alignedTop = profile.classList.contains('is-stacked') ? top : top + (height - expandedHeight) / 2;
-  const targetTop = Math.max(16, Math.min(alignedTop, innerHeight - expandedHeight - 16));
+  const alignedTop = stacked ? top : top + (circleHeight - expandedHeight) / 2;
+  const targetTop = compactDark ? top : Math.max(16, Math.min(alignedTop, innerHeight - expandedHeight - 16));
 
   item.style.setProperty('--expanded-height', `${expandedHeight}px`);
   item.style.setProperty('--expanded-x', `${targetLeft + expandedWidth / 2 - center}px`);
@@ -149,14 +165,23 @@ function openExpansion(item, mode) {
   activationMode = mode;
 }
 
+function hoverExpansion(item, event) {
+  if (event.pointerType !== 'mouse' || swipeStart || waitForPointerMove) return;
+  if (active && active !== item && active.contains(document.activeElement)) return;
+  openExpansion(item, 'hover');
+}
+
+viewport.addEventListener('pointermove', event => {
+  if (!waitForPointerMove || event.pointerType !== 'mouse') return;
+  waitForPointerMove = false;
+  const item = event.target.closest('.expander');
+  if (item) hoverExpansion(item, event);
+});
+
 for (const item of expanders) {
   const trigger = item.querySelector('.panel-trigger');
 
-  item.addEventListener('pointerenter', event => {
-    if (event.pointerType !== 'mouse' || swipeStart) return;
-    if (active && active !== item && active.contains(document.activeElement)) return;
-    openExpansion(item, 'hover');
-  });
+  item.addEventListener('pointerenter', event => hoverExpansion(item, event));
 
   item.addEventListener('pointerleave', event => {
     if (event.pointerType !== 'mouse' || active !== item || activationMode !== 'hover') return;
@@ -181,7 +206,7 @@ for (const item of expanders) {
 }
 
 document.addEventListener('pointerdown', event => {
-  if (active && !active.contains(event.target)) closeExpansion();
+  if (active && !active.contains(event.target) && !event.target.closest('.profile-button')) closeExpansion();
 });
 
 window.addEventListener('keydown', event => {

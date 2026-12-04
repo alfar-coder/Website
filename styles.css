@@ -207,7 +207,9 @@ a { color: inherit; text-decoration: none; }
 
 .expander.is-open .expander-content { opacity: 1; }
 .expander.is-open:has(.panel-trigger:focus-visible) .expander-surface { outline: 1px solid #575757; outline-offset: 4px; }
-.expander:not(.is-open):has(.panel-trigger:hover) .expander-surface { border-color: rgb(0 0 0 / 10%); }
+.profile:not([data-appearance="borderless"]) .expander:not(.is-open):has(.panel-trigger:hover) .expander-surface {
+  border-color: rgb(0 0 0 / 10%);
+}
 
 .about-content,
 .about-bio,
@@ -259,6 +261,39 @@ a { color: inherit; text-decoration: none; }
   overflow-wrap: anywhere;
 }
 
+[data-appearance="dark"] .expander-surface { background: rgb(34 34 34 / 60%); }
+[data-appearance="dark"] :is(.expander-content, .expander .panel-trigger, .about-bio h2, .contact-row) { color: #fff; }
+[data-appearance="dark"] :is(.about-bio, .clients p, .email-value) { color: rgb(255 255 255 / 40%); }
+[data-appearance="dark"] .about-content hr { background: rgb(255 255 255 / 8%); }
+[data-appearance="dark"] :is(.contact-row, .clients a):is(:hover, :focus-visible) { color: #fff; }
+[data-appearance="borderless"] :is(.profile-button, .expander-surface) { border-color: transparent; }
+
+@media (max-width: 859px) {
+  .profile[data-appearance="dark"]:not(.is-stacked) {
+    grid-template-columns: repeat(2, var(--circle));
+    align-items: start;
+    row-gap: var(--gap);
+  }
+
+  .profile[data-appearance="dark"]:not(.is-stacked) .identity { grid-area: 1 / 1 / 2 / -1; }
+  .profile[data-appearance="dark"]:not(.is-stacked):has(.expander.is-open) .identity { grid-area: 1 / 1; }
+  .profile[data-appearance="dark"]:not(.is-stacked):has(.expander.is-open) .expander:not(.is-open) { grid-area: 1 / 2; }
+  .profile[data-appearance="dark"]:not(.is-stacked) .expander.is-open {
+    grid-area: 2 / 1 / 3 / -1;
+    justify-self: center;
+    height: var(--expanded-height);
+  }
+
+  .profile[data-appearance="dark"]:not(.is-stacked) .expander {
+    --card-padding: clamp(20px, 6vw, 32px);
+    --card-gap: clamp(24px, 7vw, 40px);
+  }
+  .profile[data-appearance="dark"]:not(.is-stacked) .about-bio { gap: 16px; }
+  .profile[data-appearance="dark"]:not(.is-stacked) .expander-content {
+    max-height: calc(100dvh - var(--circle) - var(--gap) - 50px);
+  }
+}
+
 @media (min-width: 860px) {
   .expander.is-open { width: var(--expanded-width); }
 }
@@ -272,7 +307,7 @@ a { color: inherit; text-decoration: none; }
 
   .profile-button { transition: color 150ms ease, border-color 150ms ease, opacity 120ms ease; }
   .identity-copy a, .clients a { transition: color 180ms ease-out; }
-  .expander { transition: width 560ms var(--shell-spring); }
+  .expander { transition: width 560ms var(--shell-spring), height 560ms var(--shell-spring); }
 
   .expander-surface {
     transition: width 560ms var(--shell-spring), height 560ms var(--shell-spring),
