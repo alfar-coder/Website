@@ -6,7 +6,7 @@ const expanders = [...profile.querySelectorAll('.expander')];
 const layoutItems = [portrait, identityCopy, ...expanders];
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const compact = matchMedia('(max-width: 859px)');
-const appearances = ['light', 'dark', 'borderless'];
+const appearances = ['light', 'dark', 'borderless', 'editorial'];
 
 const splash = document.querySelector('.brand-splash');
 
@@ -36,7 +36,7 @@ let wheelTime = 0;
 let waitForPointerMove = false;
 
 function setStacked(stacked, animate = true) {
-  if (active || profile.classList.contains('is-stacked') === stacked) return;
+  if (active || profile.dataset.appearance === 'editorial' || profile.classList.contains('is-stacked') === stacked) return;
 
   const first = animate && !reducedMotion.matches ? layoutItems.map(item => ({
     rect: item.getBoundingClientRect(),
@@ -113,7 +113,7 @@ viewport.addEventListener('wheel', event => {
 const forwardKeys = ['ArrowRight', 'ArrowDown', 'PageDown'];
 const backKeys = ['ArrowLeft', 'ArrowUp', 'PageUp'];
 window.addEventListener('keydown', event => {
-  if (active || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (active || profile.dataset.appearance === 'editorial' || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
   if (forwardKeys.includes(event.key) || backKeys.includes(event.key)) {
     event.preventDefault();
     setStacked(forwardKeys.includes(event.key));
@@ -122,6 +122,11 @@ window.addEventListener('keydown', event => {
 
 function sizeExpansion(item) {
   const content = item.querySelector('.expander-content');
+  if (profile.dataset.appearance === 'editorial') {
+    item.style.setProperty('--expanded-height', `${content.offsetHeight}px`);
+    return;
+  }
+
   const { top, left, width } = item.getBoundingClientRect();
   const circleHeight = item.querySelector('.panel-trigger').offsetHeight;
   const expandedHeight = content.offsetHeight + 2;
