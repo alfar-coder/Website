@@ -32,24 +32,22 @@ a { color: inherit; text-decoration: none; }
   display: grid;
   place-items: center;
   background: #fff;
-  animation: splash-exit 240ms ease-in 1425ms both;
+  animation: splash-exit 120ms ease-out 260ms both;
 }
 
 .brand-splash[hidden] { display: none; }
 
 .brand-splash img {
   display: block;
-  width: min(640px, 68vw, 116svh);
+  width: 160px;
   height: auto;
-  /* The reference rise sampled at 100 ms intervals for a single mark. */
-  animation: splash-rise 1500ms linear(0, .27079, .69639, .98933, 1.10247,
-    1.0986, 1.05317, 1.01263, .992, .98794, .99182, .9969, 1.00017, 1.0013,
-    1.00114, 1) 50ms both;
+  opacity: .2;
+  animation: splash-rise 180ms cubic-bezier(.2, .75, .35, 1) both;
 }
 
 @keyframes splash-rise {
-  from { transform: translateY(20svh); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
+  from { transform: translateY(8px); opacity: 0; }
+  to { transform: translateY(0); opacity: .2; }
 }
 
 @keyframes splash-exit {
@@ -58,7 +56,7 @@ a { color: inherit; text-decoration: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .brand-splash { animation: splash-exit 500ms steps(1, end) both; }
+  .brand-splash { animation: splash-exit 220ms steps(1, end) both; }
   .brand-splash img { animation: none; }
 }
 
@@ -203,7 +201,7 @@ a { color: inherit; text-decoration: none; }
   overflow: auto;
   padding: var(--card-padding);
   opacity: 0;
-  text-align: center;
+  text-align: left;
   overscroll-behavior: contain;
 }
 
@@ -232,7 +230,7 @@ a { color: inherit; text-decoration: none; }
 .contact-row {
   display: grid;
   align-content: center;
-  justify-items: center;
+  justify-items: start;
   gap: 4px;
   width: 100%;
   min-height: 44px;
@@ -241,7 +239,7 @@ a { color: inherit; text-decoration: none; }
   border-radius: 12px;
   background: transparent;
   color: #575757;
-  text-align: center;
+  text-align: left;
   cursor: pointer;
 }
 
