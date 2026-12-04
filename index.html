@@ -3,80 +3,67 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Álfar Smári, designer and partner at Manneskja. Selected work and contact information.">
+    <meta name="description" content="Álfar Smári, designer and co-founder of Manneskja. Selected projects for Nolla and FreePower.">
     <meta name="theme-color" content="#ffffff">
     <title>Álfar Smári — Designer</title>
     <link rel="icon" type="image/png" href="Favicon.png">
     <link rel="preload" href="assets/fonts/SuisseIntl-Book.otf" as="font" type="font/otf" crossorigin>
     <link rel="stylesheet" href="styles.css">
-    <script src="gallery.js" defer></script>
+    <script type="module" src="project-scroll.js"></script>
     <script type="module" src="assets/portrait/spin.js"></script>
-    <script type="module" src="contact.js"></script>
   </head>
   <body>
-    <header class="intro">
-      <h1>Álfar Smári</h1>
-      <p>Designer, Co-founder <a href="https://manneskja.com/">Manneskja</a></p>
+    <header class="intro snap-panel">
+      <div class="portrait">
+        <img src="assets/portrait/still.png" width="2048" height="2048" alt="Álfar Smári’s particle portrait" decoding="async">
+        <canvas width="220" height="220" role="img" aria-label="Álfar Smári’s particle portrait"></canvas>
+      </div>
+      <div>
+        <h1>Álfar Smári</h1>
+        <p>Designer, Co-founder <a href="https://manneskja.com/">Manneskja</a></p>
+      </div>
     </header>
 
-    <main class="portfolio">
-      <section class="biography text-column" aria-labelledby="biography-heading">
-        <h2 id="biography-heading">What could exist</h2>
-        <p>I like ideas that sound a little strange at first, then feel obvious once you’ve lived with them. I think about what it would be like to use them every day, and what they might change about the way we do things.</p>
-        <p>At some point I want to make a version I can try. It rarely feels exactly the way I imagined it. That’s usually when I find the part I want to keep working on.</p>
-      </section>
-
-      <section class="work-gallery" aria-label="Selected work, scroll horizontally" tabindex="0">
-        <div class="work-strip">
-          <div class="work-item" aria-current="true">
-            <a class="work-card work-card--inset" href="https://manneskja.com/#nolla-title" aria-label="Nolla website design on Manneskja">
-              <img src="assets/projects/nolla-landing.png" width="620" height="373" alt="NollaMD symptom assistant landing page" decoding="async">
-            </a>
-          </div>
-          <div class="work-item">
-            <div class="work-card work-card--inset">
-              <img src="assets/projects/freepower-landing.png" width="1512" height="911" alt="FreePower wireless charging website" decoding="async" loading="lazy">
+    <main aria-label="Selected projects">
+      <section class="project-screen snap-panel" aria-labelledby="nolla-title">
+        <div class="project-backdrop" aria-hidden="true">
+          <img src="assets/projects/nolla-backdrop.png" width="3024" height="1800" alt="" decoding="async">
+        </div>
+        <div class="project-stage">
+          <div class="project-card">
+            <div class="project-meta">
+              <p class="project-year">2026</p>
+              <h2 id="nolla-title">Nolla</h2>
+            </div>
+            <div class="project-media">
+              <img src="assets/projects/nolla-feature.png" width="552" height="332" alt="NollaMD symptom assistant landing page" decoding="async">
             </div>
           </div>
-          <div class="work-item">
-            <div class="work-card">
-              <img src="assets/projects/nolla-mobile.png" width="4096" height="2304" alt="NollaMD mobile symptom chat and prescription screens" decoding="async" loading="lazy">
-            </div>
-          </div>
+          <a class="project-open" href="https://manneskja.com/#nolla-title" aria-label="View the Nolla project on Manneskja">
+            <img src="assets/projects/project-plus.svg" width="24" height="24" alt="">
+          </a>
         </div>
       </section>
 
-      <section class="text-column details clients">
-        <h2>Selected Clients</h2>
-        <p>
-          <a href="https://truffle.net/">Truffle</a>,
-          <a href="https://www.nollahealth.com/">Nolla</a>,
-          <a href="https://optivolt.com/">Optivolt</a>,
-          <a href="https://www.s-p.studio/">Special projects</a>,
-          <a href="https://www.instagram.com/saint/">Saint</a>
-        </p>
+      <section class="project-screen project-screen--freepower snap-panel" aria-labelledby="freepower-title">
+        <div class="project-backdrop" aria-hidden="true">
+          <img src="assets/projects/freepower-backdrop.png" width="1440" height="946" alt="" decoding="async" loading="lazy">
+        </div>
+        <div class="project-stage">
+          <div class="project-card">
+            <div class="project-meta">
+              <p class="project-year">2026</p>
+              <h2 id="freepower-title">FreePower</h2>
+            </div>
+            <div class="project-media">
+              <img src="assets/projects/freepower-landing.png" width="1512" height="911" alt="FreePower wireless charging website" decoding="async" loading="lazy">
+            </div>
+          </div>
+          <a class="project-open" href="https://manneskja.com/#freepower-title" aria-label="View the FreePower project on Manneskja">
+            <img src="assets/projects/project-plus.svg" width="24" height="24" alt="">
+          </a>
+        </div>
       </section>
     </main>
-    <footer class="portrait-footer">
-      <div class="portrait">
-        <img src="assets/portrait/still.png" width="2048" height="2048" alt="Álfar Smári’s particle portrait" decoding="async" loading="lazy">
-        <canvas width="220" height="220" role="img" aria-label="Álfar Smári’s particle portrait"></canvas>
-      </div>
-      <nav class="text-column details contact" aria-label="Contact">
-        <ul>
-          <li><a href="https://x.com/alfarsmari">X</a></li>
-          <li class="contact-email">
-            <button class="email-copy" type="button" aria-label="Copy email address" aria-describedby="email-address">
-              <span class="email-label">Email</span>
-              <span id="email-address" class="email-address">alfar@manneskja.is</span>
-              <span class="email-confirmation" aria-hidden="true">Copied</span>
-            </button>
-            <span class="email-status" role="status"></span>
-          </li>
-          <li><a href="https://www.instagram.com/alfars.is/">Instagram</a></li>
-          <li><a href="https://www.cosmos.so/alfarsmari">Cosmos</a></li>
-        </ul>
-      </nav>
-    </footer>
   </body>
 </html>

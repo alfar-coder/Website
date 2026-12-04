@@ -1,5 +1,5 @@
 # Álfar Smári
 
-A buildless personal portfolio based on [Figma frame 465:858](https://www.figma.com/design/BvJJ66MR43HD20sgNcUO9I?node-id=465-858). Serve the repository root with a static HTTP server. No installation or build is required.
+A static portfolio preview based on [Figma frame 487:798](https://www.figma.com/design/BvJJ66MR43HD20sgNcUO9I?node-id=487-798) and [frame 487:817](https://www.figma.com/design/BvJJ66MR43HD20sgNcUO9I?node-id=487-817). Serve the repository root with a static HTTP server.
 
-The gallery snaps to the center of each card. The biography and client list are left-aligned within a centered text column.
+The introduction and two project panels use native vertical scroll snapping. Each deliberate mouse-wheel gesture advances one panel.
