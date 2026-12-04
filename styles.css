@@ -246,7 +246,18 @@ a { color: inherit; text-decoration: none; }
 .contact-row:hover { background: rgb(0 0 0 / 4%); }
 :is(.contact-row, .clients a):is(:hover, :focus-visible) { color: #000; }
 .contact-row:focus-visible { outline-offset: -3px; }
-.email-value { overflow-wrap: anywhere; }
+
+.contact-row[data-email] {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.email-value {
+  justify-self: end;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
 
 @media (min-width: 860px) {
   .expander.is-open { width: var(--expanded-width); }
