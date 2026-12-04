@@ -32,7 +32,7 @@ a { color: inherit; text-decoration: none; }
   display: grid;
   place-items: center;
   background: #fff;
-  animation: splash-exit 120ms ease-out 260ms both;
+  animation: splash-exit 180ms ease-out 520ms both;
 }
 
 .brand-splash[hidden] { display: none; }
@@ -42,7 +42,7 @@ a { color: inherit; text-decoration: none; }
   width: 160px;
   height: auto;
   opacity: .2;
-  animation: splash-rise 180ms cubic-bezier(.2, .75, .35, 1) both;
+  animation: splash-rise 260ms cubic-bezier(.2, .75, .35, 1) both;
 }
 
 @keyframes splash-rise {
@@ -56,7 +56,7 @@ a { color: inherit; text-decoration: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .brand-splash { animation: splash-exit 220ms steps(1, end) both; }
+  .brand-splash { animation: splash-exit 420ms steps(1, end) both; }
   .brand-splash img { animation: none; }
 }
 
