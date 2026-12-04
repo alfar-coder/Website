@@ -36,13 +36,13 @@ a { color: inherit; text-decoration: none; }
 
 .profile {
   display: grid;
-  grid-template-columns: repeat(3, var(--circle));
+  grid-template-columns: repeat(3, auto);
   align-items: center;
   column-gap: var(--gap);
 }
 
 .profile.is-stacked {
-  grid-template-columns: repeat(2, var(--circle));
+  grid-template-columns: repeat(2, auto);
   row-gap: clamp(32px, 11vh, 60px);
 }
 
@@ -112,80 +112,136 @@ a { color: inherit; text-decoration: none; }
 .portrait.is-rendered img { display: none; }
 .portrait.is-rendered canvas { visibility: visible; }
 
-.profile.has-panel .panel-trigger { opacity: 0; }
-
-.profile-panel {
-  position: fixed;
-  inset: var(--panel-top, 16px) auto auto var(--panel-left, 16px);
-  width: min(380px, calc(100vw - 32px));
-  max-width: none;
-  max-height: calc(100dvh - 32px);
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid rgb(0 0 0 / 7%);
-  border-radius: 26px;
-  background: #fff;
-  color: inherit;
-  box-shadow: 0 10px 45px rgb(0 0 0 / 7%);
+.expander {
+  --expanded-width: min(482px, calc(100vw - 32px));
+  --expanded-height: var(--circle);
+  --card-padding: clamp(20px, 8vw, 40px);
+  --card-gap: clamp(30px, 11vw, 60px);
+  position: relative;
+  width: var(--circle);
+  height: var(--circle);
 }
 
-.profile-panel::backdrop { background: transparent; }
-.profile-panel .panel-inner { width: var(--panel-inner-width, 100%); }
+.expander.is-open { z-index: 1; }
 
-.panel-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 5px 8px 5px 20px;
-  border-bottom: 1px solid var(--outline);
-}
-
-.panel-close {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
+.expander .panel-trigger {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  border-color: transparent;
   background: transparent;
-  color: #575757;
-  cursor: pointer;
-  font-size: 21px;
 }
 
-.panel-content {
-  max-height: max(110px, calc(100dvh - 92px));
-  padding: 16px 20px 20px;
+.expander.is-open .panel-trigger { opacity: 0; pointer-events: none; }
+
+.expander-surface {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  width: var(--circle);
+  height: var(--circle);
+  overflow: hidden;
+  border: 1px solid var(--outline);
+  border-radius: 55px;
+  background: #fff;
+  pointer-events: none;
+}
+
+.expander.is-open .expander-surface {
+  top: var(--expanded-y, 0px);
+  left: calc(50% + var(--expanded-x, 0px));
+  width: var(--expanded-width);
+  height: var(--expanded-height);
+  border-radius: 32px;
+  pointer-events: auto;
+}
+
+.expander-content {
+  width: calc(var(--expanded-width) - 2px);
+  max-height: calc(100dvh - 34px);
   overflow: auto;
-  color: #575757;
+  padding: var(--card-padding);
+  opacity: 0;
+  overscroll-behavior: contain;
 }
 
-.panel-content p + p { margin-top: 12px; }
+.expander.is-open .expander-content { opacity: 1; }
+.expander.is-open:has(.panel-trigger:focus-visible) .expander-surface { outline: 1px solid #575757; outline-offset: 4px; }
+.expander:not(.is-open):has(.panel-trigger:hover) .expander-surface { border-color: rgb(0 0 0 / 10%); }
 
-.panel-links { padding: 4px; }
+.about-content,
+.about-bio,
+.connect-content { display: grid; }
+
+.about-content { gap: var(--card-gap); }
+.about-bio { gap: 20px; color: var(--muted); }
+.clients p, .email-value { color: var(--muted); }
+
+.about-content hr {
+  width: 100%;
+  height: 1px;
+  margin: 0;
+  border: 0;
+  background: rgb(0 0 0 / 8%);
+}
+
+.connect-content { gap: 20px; }
+.contact-rows { margin: -8px -12px; }
 .contact-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  min-height: 44px;
+  gap: 8px;
   width: 100%;
-  padding: 8px 15px;
+  min-height: 44px;
+  padding: 8px 12px;
   border: 0;
-  border-radius: 16px;
+  border-radius: 12px;
   background: transparent;
-  color: #000;
+  color: #575757;
   text-align: left;
   cursor: pointer;
 }
 
-:is(.panel-close, .contact-row):hover { background: rgb(0 0 0 / 4%); }
-:is(.panel-close, .contact-row):focus-visible { outline-offset: -3px; }
-.email-value { color: #575757; }
+.contact-row:hover { background: rgb(0 0 0 / 4%); }
+:is(.contact-row, .clients a):is(:hover, :focus-visible) { color: #000; }
+.contact-row:focus-visible { outline-offset: -3px; }
+.email-value { overflow-wrap: anywhere; }
+
+@media (min-width: 860px) {
+  .expander.is-open { width: var(--expanded-width); }
+}
 
 @media (prefers-reduced-motion: no-preference) {
-  .profile-button { transition: color 150ms ease, border-color 150ms ease, opacity 150ms ease; }
-  .identity-copy a { transition: color 180ms ease-out; }
+  :root {
+    /* The Test shell spring sampled from stiffness 280, damping 26, mass 1. */
+    --shell-spring: linear(0, .15742, .43924, .68939, .86119, .95917, 1.00477, 1.0196, 1.01958, 1.01432, 1.00862, 1.00429, 1.00161, 1.00023, 1);
+    --content-spring: linear(0, .19398, .45838, .65462, .78359, .86523, .91626, .94801, .96773, .97997, .98757, .99228, .99521, .99703, .99816, .99886, 1);
+  }
+
+  .profile-button { transition: color 150ms ease, border-color 150ms ease, opacity 120ms ease; }
+  .identity-copy a, .clients a { transition: color 180ms ease-out; }
+  .expander { transition: width 560ms var(--shell-spring); }
+
+  .expander-surface {
+    transition: width 560ms var(--shell-spring), height 560ms var(--shell-spring),
+      top 560ms var(--shell-spring), left 560ms var(--shell-spring),
+      border-radius 560ms var(--shell-spring);
+  }
+
+  .expander-content { transition: opacity 120ms ease; }
+  .expander.is-open .expander-content { transition: opacity 200ms ease 150ms; }
+
+  :is(.about-content, .connect-content) > *, .contact-row { translate: 0 8px; }
+  .expander.is-open :is(.about-content, .connect-content) > *,
+  .expander.is-open .contact-row { translate: none; transition: translate 640ms var(--content-spring) 120ms; }
+
+  .expander.is-open :is(.about-content, .connect-content) > :nth-child(2),
+  .expander.is-open .contact-row:nth-child(2) { transition-delay: 165ms; }
+  .expander.is-open .about-content > :nth-child(3),
+  .expander.is-open .contact-row:nth-child(3) { transition-delay: 210ms; }
+  .expander.is-open .contact-row:nth-child(4) { transition-delay: 255ms; }
 }

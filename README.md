@@ -1,5 +1,5 @@
 # Álfar Smári
 
-A static profile preview based on [the horizontal Figma frame](https://www.figma.com/design/BvJJ66MR43HD20sgNcUO9I?node-id=501-6467) and [the stacked Figma frame](https://www.figma.com/design/BvJJ66MR43HD20sgNcUO9I?node-id=501-6473). Serve the repository root over HTTP.
+A static profile preview based on [the horizontal Figma frame](https://www.figma.com/design/BvJJ66MR43HD20sgNcUO9I?node-id=501-6467), [the stacked Figma frame](https://www.figma.com/design/BvJJ66MR43HD20sgNcUO9I?node-id=501-6473), and [the About card design](https://www.figma.com/design/BvJJ66MR43HD20sgNcUO9I?node-id=501-6500). Serve the repository root over HTTP.
 
-Swipe horizontally, scroll, use the arrow keys, or select the portrait to change layouts. About and Connect expand from their circles using the motion in the Nolla action-panel recording. Press Escape or click outside to close a panel.
+Swipe horizontally, scroll, use the arrow keys, or select the portrait to change layouts. About and Connect expand inline on hover and can also be opened by touch or keyboard. The spring curve and content timing come from the Test component in the search prototype.

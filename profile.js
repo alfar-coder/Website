@@ -2,27 +2,21 @@ const viewport = document.querySelector('.profile-viewport');
 const profile = viewport.querySelector('.profile');
 const portrait = profile.querySelector('.portrait');
 const identityCopy = document.querySelector('.identity-copy');
-const triggers = [...profile.querySelectorAll('.panel-trigger')];
-const layoutItems = [portrait, identityCopy, ...triggers];
+const expanders = [...profile.querySelectorAll('.expander')];
+const layoutItems = [portrait, identityCopy, ...expanders];
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-const panel = document.querySelector('.profile-panel');
-const panelInner = panel.querySelector('.panel-inner');
-const panelTitle = panel.querySelector('#panel-title');
-const closeButton = panel.querySelector('.panel-close');
-const panels = [...panel.querySelectorAll('.panel-content')];
-
 let layoutAnimations = [];
-let panelAnimations = [];
-let opener;
-let closing = false;
+let active;
+let activationMode;
+let closeTimer;
 let swipeStart;
 let lastSwipe = -Infinity;
 let wheelTravel = 0;
 let wheelTime = 0;
 
 function setStacked(stacked) {
-  if (panel.open || profile.classList.contains('is-stacked') === stacked) return;
+  if (active || profile.classList.contains('is-stacked') === stacked) return;
 
   const first = layoutItems.map(item => ({
     rect: item.getBoundingClientRect(),
@@ -89,119 +83,99 @@ viewport.addEventListener('wheel', event => {
 const forwardKeys = ['ArrowRight', 'ArrowDown', 'PageDown'];
 const backKeys = ['ArrowLeft', 'ArrowUp', 'PageUp'];
 window.addEventListener('keydown', event => {
-  if (panel.open || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (active || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
   if (forwardKeys.includes(event.key) || backKeys.includes(event.key)) {
     event.preventDefault();
     setStacked(forwardKeys.includes(event.key));
   }
 });
 
-function positionPanel() {
-  panel.style.removeProperty('--panel-inner-width');
-  const { width, height } = panel.getBoundingClientRect();
-  panel.style.setProperty('--panel-inner-width', `${panel.clientWidth}px`);
+function sizeExpansion(item) {
+  const content = item.querySelector('.expander-content');
+  const { top, left, width } = item.getBoundingClientRect();
+  const expandedHeight = content.offsetHeight + 2;
+  const expandedWidth = content.offsetWidth + 2;
+  const center = left + width / 2;
+  const targetLeft = Math.min(Math.max(center - expandedWidth / 2, 16), innerWidth - expandedWidth - 16);
+  const targetTop = Math.max(16, Math.min(top, innerHeight - expandedHeight - 16));
 
-  const first = triggers[0].getBoundingClientRect();
-  const last = triggers[1].getBoundingClientRect();
-  const groupCenter = (first.left + last.right) / 2;
-  const left = Math.min(Math.max(groupCenter - width / 2, 16), innerWidth - width - 16);
-  const top = Math.min(Math.max(opener.getBoundingClientRect().top, 16), innerHeight - height - 16);
-
-  panel.style.setProperty('--panel-left', `${left}px`);
-  panel.style.setProperty('--panel-top', `${top}px`);
-  return panel.getBoundingClientRect();
+  item.style.setProperty('--expanded-height', `${expandedHeight}px`);
+  item.style.setProperty('--expanded-x', `${targetLeft + expandedWidth / 2 - center}px`);
+  item.style.setProperty('--expanded-y', `${targetTop - top}px`);
 }
 
-function animatePanel(start, end, direction = 'normal') {
-  const shape = panel.animate([
-    {
-      transform: `translate(${start.x - end.x}px, ${start.y - end.y}px)`,
-      width: `${start.width}px`,
-      height: `${start.height}px`,
-      borderRadius: '999px',
-      boxShadow: '0 0 0 transparent',
-    },
-    {
-      transform: 'translate(0, 0)',
-      width: `${end.width}px`,
-      height: `${end.height}px`,
-      borderRadius: '26px',
-      boxShadow: '0 10px 45px rgb(0 0 0 / 7%)',
-    },
-  ], { duration: 300, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'both', direction });
+function closeExpansion(restoreFocus = false) {
+  clearTimeout(closeTimer);
+  if (!active) return;
 
-  const content = panelInner.animate([
-    { opacity: 0, transform: 'translateY(6px)', offset: 0 },
-    { opacity: 0, transform: 'translateY(6px)', offset: 0.21 },
-    { opacity: 1, transform: 'translateY(0)', offset: 0.83 },
-    { opacity: 1, transform: 'translateY(0)', offset: 1 },
-  ], { duration: 300, fill: 'both', direction });
-  return [shape, content];
+  const item = active;
+  const trigger = item.querySelector('.panel-trigger');
+  item.classList.remove('is-open');
+  trigger.setAttribute('aria-expanded', 'false');
+  if (restoreFocus) trigger.focus({ preventScroll: true });
+  item.querySelector('.expander-content').inert = true;
+  active = undefined;
 }
 
-function openPanel(trigger) {
-  if (panel.open) return;
-  opener = trigger;
-  const start = trigger.getBoundingClientRect();
-  panelTitle.textContent = trigger.textContent;
-  panels.forEach(content => { content.hidden = content.id !== 'panel-' + trigger.dataset.panel; });
-  trigger.setAttribute('aria-expanded', 'true');
-  profile.classList.add('has-panel');
-  panel.showModal();
-
-  const end = positionPanel();
-  if (!reducedMotion.matches) panelAnimations = animatePanel(start, end);
-}
-
-function finishClose() {
-  panelAnimations.forEach(animation => animation.cancel());
-  panelAnimations = [];
-  profile.classList.remove('has-panel');
-  panel.close();
-  opener.setAttribute('aria-expanded', 'false');
-  opener.focus({ preventScroll: true });
-  opener = undefined;
-  closing = false;
-}
-
-async function closePanel() {
-  if (!panel.open || closing) return;
-  closing = true;
-  if (reducedMotion.matches) {
-    finishClose();
-    return;
+function openExpansion(item, mode) {
+  if (active === item && activationMode !== 'hover') return;
+  clearTimeout(closeTimer);
+  if (active !== item) {
+    closeExpansion();
+    sizeExpansion(item);
+    item.classList.add('is-open');
+    item.querySelector('.panel-trigger').setAttribute('aria-expanded', 'true');
+    item.querySelector('.expander-content').inert = false;
+    active = item;
   }
-
-  if (panelAnimations.length) panelAnimations.forEach(animation => animation.reverse());
-  else panelAnimations = animatePanel(opener.getBoundingClientRect(), panel.getBoundingClientRect(), 'reverse');
-  await Promise.allSettled(panelAnimations.map(animation => animation.finished));
-  finishClose();
+  activationMode = mode;
 }
 
-triggers.forEach(trigger => trigger.addEventListener('click', () => openPanel(trigger)));
-closeButton.addEventListener('click', closePanel);
-panel.addEventListener('cancel', event => {
+for (const item of expanders) {
+  const trigger = item.querySelector('.panel-trigger');
+
+  item.addEventListener('pointerenter', event => {
+    if (event.pointerType !== 'mouse' || swipeStart) return;
+    if (active && active !== item && active.contains(document.activeElement)) return;
+    openExpansion(item, 'hover');
+  });
+
+  item.addEventListener('pointerleave', event => {
+    if (event.pointerType !== 'mouse' || active !== item || activationMode !== 'hover') return;
+    closeTimer = setTimeout(() => {
+      if (active === item && !item.contains(document.activeElement)) closeExpansion();
+    }, 100);
+  });
+
+  trigger.addEventListener('click', event => {
+    if (active === item) {
+      if (!event.detail || activationMode !== 'hover') closeExpansion();
+      return;
+    }
+    openExpansion(item, 'press');
+  });
+
+  item.addEventListener('focusout', event => {
+    if (active === item && !item.contains(event.relatedTarget) && !item.matches(':hover')) {
+      closeExpansion();
+    }
+  });
+}
+
+document.addEventListener('pointerdown', event => {
+  if (active && !active.contains(event.target)) closeExpansion();
+});
+
+window.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || !active) return;
   event.preventDefault();
-  closePanel();
-});
-panel.addEventListener('click', event => {
-  if (event.target === panel && !panelInner.contains(event.target)) closePanel();
+  closeExpansion(active.contains(document.activeElement));
 });
 
-window.addEventListener('resize', () => {
-  if (!panel.open || closing) return;
-  panelAnimations.forEach(animation => animation.cancel());
-  panelAnimations = [];
-  positionPanel();
-});
-
+window.addEventListener('resize', () => { if (active) sizeExpansion(active); });
+document.fonts.ready.then(() => { if (active) sizeExpansion(active); });
 reducedMotion.addEventListener('change', () => {
-  if (!reducedMotion.matches) return;
-  layoutAnimations.forEach(animation => animation.cancel());
-  if (!closing) {
-    panelAnimations.forEach(animation => animation.cancel());
-    panelAnimations = [];
-  }
+  if (reducedMotion.matches) layoutAnimations.forEach(animation => animation.cancel());
 });
 
 const email = document.querySelector('[data-email]');

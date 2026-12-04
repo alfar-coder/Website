@@ -25,30 +25,40 @@
             <p>Designer, Partner <a href="https://manneskja.com/">Manneskja</a></p>
           </div>
         </header>
-        <button class="profile-button panel-trigger" type="button" data-panel="about" aria-haspopup="dialog" aria-controls="profile-panel" aria-expanded="false">About</button>
-        <button class="profile-button panel-trigger" type="button" data-panel="connect" aria-haspopup="dialog" aria-controls="profile-panel" aria-expanded="false">Connect</button>
+        <div class="expander">
+          <button class="profile-button panel-trigger" type="button" aria-controls="profile-about" aria-expanded="false">About</button>
+          <div class="expander-surface">
+            <section class="expander-content about-content" id="profile-about" aria-label="About" inert>
+              <div class="about-bio">
+                <h2>What could exist</h2>
+                <p>I like ideas that sound a little strange at first, then feel obvious once you’ve lived with them. I think about what it would be like to use them every day, and what they might change about the way we do things.</p>
+                <p>At some point I want to make a version I can try. It rarely feels exactly the way I imagined it. That’s usually when I find the part I want to keep working on.</p>
+              </div>
+              <hr>
+              <div class="clients">
+                <h2>Selected Clients</h2>
+                <p><a href="https://truffle.net/">Truffle</a>, <a href="https://www.nollahealth.com/">Nolla</a>, <a href="https://optivolt.com/">Optivolt</a>, <a href="https://www.s-p.studio/">Special projects</a>, <a href="https://www.instagram.com/saint/">Saint</a></p>
+              </div>
+            </section>
+          </div>
+        </div>
+        <div class="expander">
+          <button class="profile-button panel-trigger" type="button" aria-controls="profile-connect" aria-expanded="false">Connect</button>
+          <div class="expander-surface">
+            <nav class="expander-content connect-content" id="profile-connect" aria-label="Contact links" inert>
+              <h2>Connect</h2>
+              <div class="contact-rows">
+                <button class="contact-row" type="button" data-email="alfar@manneskja.is">
+                  <span>Email</span><span class="email-value" aria-live="polite">alfar@manneskja.is</span>
+                </button>
+                <a class="contact-row" href="https://x.com/alfarsmari">X</a>
+                <a class="contact-row" href="https://www.instagram.com/alfars.is/">Instagram</a>
+                <a class="contact-row" href="https://www.cosmos.so/alfarsmari">Cosmos</a>
+              </div>
+            </nav>
+          </div>
+        </div>
       </div>
     </main>
-
-    <dialog class="profile-panel" id="profile-panel" aria-labelledby="panel-title">
-      <div class="panel-inner">
-        <header class="panel-header">
-          <h2 id="panel-title"></h2>
-          <button class="panel-close" type="button" aria-label="Close panel" autofocus>×</button>
-        </header>
-        <div class="panel-content" id="panel-about" hidden>
-          <p>I like ideas that sound a little strange at first, then feel obvious once you’ve lived with them. I think about what it would be like to use them every day, and what they might change about the way we do things.</p>
-          <p>At some point I want to make a version I can try. It rarely feels exactly the way I imagined it. That’s usually when I find the part I want to keep working on.</p>
-        </div>
-        <nav class="panel-content panel-links" id="panel-connect" aria-label="Contact links" hidden>
-          <button class="contact-row" type="button" data-email="alfar@manneskja.is">
-            <span>Email</span><span class="email-value" aria-live="polite">alfar@manneskja.is</span>
-          </button>
-          <a class="contact-row" href="https://x.com/alfarsmari">X</a>
-          <a class="contact-row" href="https://www.instagram.com/alfars.is/">Instagram</a>
-          <a class="contact-row" href="https://www.cosmos.so/alfarsmari">Cosmos</a>
-        </nav>
-      </div>
-    </dialog>
   </body>
 </html>
