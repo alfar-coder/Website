@@ -3,6 +3,8 @@ import { particleStyle } from './material.js';
 const portrait = document.querySelector('.portrait');
 const canvas = portrait.querySelector('canvas');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const portraitSize = 200;
+const renderSize = 400;
 let angle = particleStyle.angle;
 let renderer;
 let visibilityFrame;
@@ -13,8 +15,6 @@ let lastTime = 0;
 
 function draw() {
   renderer.setVisibility(visibilityFrame(angle).points);
-  const width = canvas.clientWidth;
-  const size = Math.round(width * Math.min(devicePixelRatio || 1, 2));
   renderer.draw({
     yaw: angle,
     pitch: 0,
@@ -25,11 +25,11 @@ function draw() {
     contrast: particleStyle.contrast,
     zoom: particleStyle.framing,
     background: 'transparent',
-  }, size, width);
+  }, renderSize, portraitSize);
 }
 
 function animate(now) {
-  const elapsed = lastTime ? Math.min(now - lastTime, 50) : 0;
+  const elapsed = lastTime ? Math.min(now - lastTime, 100) : 0;
   lastTime = now;
   angle = (angle + elapsed * 2 * Math.PI / (particleStyle.rotationPeriod * 1000)) % (2 * Math.PI);
   draw();
@@ -40,7 +40,7 @@ function syncPlayback() {
   cancelAnimationFrame(frame);
   frame = 0;
   lastTime = 0;
-  if (renderer && visible && !motion.matches && !document.hidden) {
+  if ((renderer?.available || renderer?.ctx) && visible && !motion.matches && !document.hidden) {
     frame = requestAnimationFrame(animate);
   }
 }
@@ -54,11 +54,19 @@ async function loadPortrait() {
   if (!response.ok) throw new Error('Portrait data failed to load');
   const points = await response.json();
   renderer = new view.PortraitRenderer(canvas);
+  if (!renderer.available && !renderer.ctx) return;
   renderer.setPoints(points);
   visibilityFrame = masks.alfarVisibilityFrame;
-  renderer.onRestore = draw;
-  draw();
-  portrait.classList.add('is-rendered');
+  renderer.onLost = () => {
+    portrait.classList.remove('is-rendered');
+    syncPlayback();
+  };
+  renderer.onRestore = () => {
+    draw();
+    portrait.classList.add('is-rendered');
+    syncPlayback();
+  };
+  renderer.onRestore();
 }
 
 motion.addEventListener('change', syncPlayback);
@@ -67,7 +75,7 @@ document.addEventListener('visibilitychange', syncPlayback);
 new IntersectionObserver(([entry]) => {
   visible = entry.isIntersecting;
   if (visible && !loading) {
-    loading = loadPortrait().then(syncPlayback).catch(console.error);
+    loading = loadPortrait().catch(console.error);
   }
   syncPlayback();
 }, { rootMargin: '120px' }).observe(portrait);

@@ -270,7 +270,7 @@ a { color: inherit; text-decoration: none; }
 }
 
 [data-appearance="dark"] .expander-surface { background: rgb(34 34 34 / 60%); }
-[data-appearance="dark"] :is(.expander-content, .expander .panel-trigger, .about-bio h2, .contact-row) { color: #fff; }
+[data-appearance="dark"] :is(.expander-content, .expander .panel-trigger, .contact-row) { color: #fff; }
 [data-appearance="dark"] :is(.about-bio, .clients p, .email-value) { color: rgb(255 255 255 / 40%); }
 [data-appearance="dark"] .about-content hr { background: rgb(255 255 255 / 8%); }
 [data-appearance="dark"] :is(.contact-row, .clients a):is(:hover, :focus-visible) { color: #fff; }
@@ -360,7 +360,6 @@ a { color: inherit; text-decoration: none; }
   overflow: visible;
 }
 
-[data-appearance="editorial"] .about-bio h2 { color: #000; }
 [data-appearance="editorial"] :is(.about-content hr, .clients, .connect-content h2) { display: none; }
 [data-appearance="editorial"] .contact-rows { margin: 0; }
 
