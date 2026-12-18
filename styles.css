@@ -29,6 +29,31 @@ h1 { font: inherit; }
   text-align: center;
 }
 
+.portrait {
+  position: relative;
+  justify-self: center;
+  box-sizing: border-box;
+  width: 92px;
+  height: 92px;
+  margin-bottom: 20px;
+  overflow: hidden;
+  border: 1px solid rgb(0 0 0 / 4%);
+  border-radius: 50%;
+}
+
+.portrait img {
+  position: absolute;
+  top: -2.73%;
+  left: -8.57%;
+  width: 117.13%;
+  height: 117.13%;
+  pointer-events: none;
+}
+
+.portrait canvas { display: block; width: 100%; height: 100%; visibility: hidden; }
+.portrait.is-rendered img { display: none; }
+.portrait.is-rendered canvas { visibility: visible; }
+
 .intro p { color: #999; }
 
 .intro a {
