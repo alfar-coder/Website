@@ -196,7 +196,10 @@ home.onclick = () => morph(false);
 folder.oncancel = e => { e.preventDefault(); morph(false); };
 folder.onclick = e => { if (e.target === folder) morph(false); };
 folder.onkeydown = e => {
-  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') step(e.key === 'ArrowRight' ? 1 : -1);
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+  e.preventDefault();
+  folder.focus({preventScroll: true});
+  step(e.key === 'ArrowRight' ? 1 : -1);
 };
 let start;
 media.onpointerdown = e => { start = e.clientX; };
