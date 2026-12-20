@@ -38,6 +38,7 @@ h1 { font: inherit; }
   margin-bottom: 20px;
 }
 .open-work, .home {
+  outline: none;
   padding: 0;
   background: transparent;
   border: 0;
@@ -46,10 +47,11 @@ h1 { font: inherit; }
   -webkit-tap-highlight-color: transparent;
 }
 .open-work:focus-visible, .home:focus-visible {
-  outline: none;
   background: #f5f5f5;
 }
 .portrait {
+  box-sizing: border-box;
+  border: 1px solid rgb(0 0 0 / 4%);
   display: block;
   position: relative;
   width: 100%;
