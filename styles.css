@@ -236,6 +236,7 @@ body:has(dialog[open]) .magnet { visibility: hidden; }
   position:absolute;width:calc(3840 / 2998 * 100%);height:auto;
   left:calc(-421 / 2998 * 100%);top:calc(-187 / 1788 * 100%);
 }
+.media > .jetson-logo { border-radius: min(48px, calc(var(--shot) * .064)); }
 .media > .wallet, .media > .keychain {
   border-radius: min(48px, calc(var(--shot) * .064));
   box-shadow: 0 0 0 1px #f5f5f5;
