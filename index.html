@@ -26,7 +26,11 @@
       <h1>Álfar Smári</h1>
       <p>Designer, Co-founder <a href="https://manneskja.com/">Manneskja</a></p>
       <div class="anchor">
-        <button class="magnet" aria-label="Open selected work" aria-haspopup="dialog" aria-controls="folder"></button>
+        <button class="magnet" aria-label="Open selected work" aria-haspopup="dialog" aria-controls="folder">
+          <svg width="96" height="96" viewBox="-48 -48 96 96" aria-hidden="true">
+            <path fill="white" d="M-16 0a16 16 0 1 0 32 0a16 16 0 1 0 -32 0"/>
+          </svg>
+        </button>
       </div>
     </main>
     <dialog id="folder" aria-label="Selected work">
@@ -40,7 +44,7 @@
         </div>
         <div class="controls">
           <button aria-label="Previous project">←</button>
-          <span aria-live="polite">Jetson</span>
+          <span class="project" aria-live="polite"><span>Jetson</span></span>
           <button aria-label="Next project">→</button>
         </div>
       </div>

@@ -4,24 +4,41 @@ const folder = document.querySelector('#folder');
 const viewer = folder.querySelector('.viewer');
 const media = folder.querySelector('.media');
 const shots = [...media.children];
-const label = folder.querySelector('.controls span');
+const label = folder.querySelector('.project');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 // Measure from the stationary anchor so the moving button never feeds back into the spring.
 let x = 0, y = 0, vx = 0, vy = 0, tx = 0, ty = 0, frame, last;
+const skin = magnet.querySelector('path');
+let tipX = 0, tipY = 0;
 function spring(now) {
-  const dt = Math.min((now - last) / 1000, .032);
+  const dt = Math.min((now - last) / 1000, .04);
   last = now;
-  const decay = Math.exp(-22 * dt);
-  vx = vx * decay + (tx - x) * (1 - decay) * 16;
-  vy = vy * decay + (ty - y) * (1 - decay) * 16;
-  x += vx * dt;
-  y += vy * dt;
-  const stretch = Math.min(.65, Math.hypot(x, y) / 42);
-  magnet.style.setProperty('--offset', 'translate(' + x + 'px,' + y + 'px)');
-  magnet.style.setProperty('--pull', 'rotate(' + Math.atan2(y,x) + 'rad) scale(' +
-    (1 + stretch) + ',' + (1 - stretch * .32) + ')');
-  frame = Math.hypot(tx-x, ty-y, vx, vy) > .03 ? requestAnimationFrame(spring) : 0;
+  // The lip tracks the pointer faster than the heavier body.
+  const follow = 1 - Math.exp(-35 * dt);
+  tipX += (tx - tipX) * follow;
+  tipY += (ty - tipY) * follow;
+  const steps = Math.ceil(dt * 120) || 1;
+  const h = dt / steps;
+  for (let i = 0; i < steps; i++) {
+    vx += ((tx - x) * 340 - 23 * vx) * h;
+    vy += ((ty - y) * 340 - 23 * vy) * h;
+    x += vx * h;
+    y += vy * h;
+  }
+  const dx = tipX - x * .55, dy = tipY - y * .55;
+  const pull = Math.min(1, Math.hypot(dx,dy) / 12);
+  const r = 16 - 1.5 * pull;
+  const nose = 16 + 15 * pull;
+  const shoulder = 8.84 + 4 * pull;
+  const lip = 8.84 - 3.5 * pull;
+  skin.setAttribute('transform', 'translate('+x+' '+y+') rotate('+Math.atan2(dy,dx)*180/Math.PI+')');
+  skin.setAttribute('d', `M -16 0
+    C -16 -8.84 -8.84 ${-r} 0 ${-r}
+    C ${shoulder} ${-r} ${nose} ${-lip} ${nose} 0
+    C ${nose} ${lip} ${shoulder} ${r} 0 ${r}
+    C -8.84 ${r} -16 8.84 -16 0 Z`);
+  frame = Math.hypot(tx-x, ty-y, vx, vy, tx-tipX, ty-tipY) > .03 ? requestAnimationFrame(spring) : 0;
 }
 function aim(a = 0, b = 0) {
   tx = a;
@@ -37,7 +54,7 @@ window.addEventListener('pointermove', e => {
   const dx = e.clientX - rect.left - rect.width / 2;
   const dy = e.clientY - rect.top - rect.height / 2;
   const t = Math.min(1, Math.max(0, (Math.hypot(dx,dy) - 22) / 78));
-  const pull = .72 * (1 - t*t*(3 - 2*t));
+  const pull = .48 * (1 - t*t*(3 - 2*t));
   aim(dx * pull, dy * pull);
 });
 document.documentElement.addEventListener('pointerleave', () => aim());
@@ -48,20 +65,77 @@ function play() {
   const shot = shots[index];
   if (shot instanceof HTMLVideoElement) shot.play().catch(() => { shot.controls = true; });
 }
+function updateLabel(title, direction) {
+  const width = label.offsetWidth;
+  const text = label.firstElementChild;
+  text.textContent = title;
+  if (reduced.matches) return;
+  label.animate([{width:width+'px'}, {width:label.offsetWidth+'px'}],
+    {duration: 320, easing:'cubic-bezier(.2,.8,.2,1)'});
+  text.animate([{opacity:0,filter:'blur(4px)',transform:'translateY('+direction*9+'px)'},
+    {opacity:1,filter:'blur(0)',transform:'none'}],{duration:280,easing:'ease-out'});
+}
+
+let leaving;
 function step(direction) {
+  leaving?.finish();
   const old = shots[index];
   if (old instanceof HTMLVideoElement) old.pause();
-  old.hidden = true;
   index = (index + direction + shots.length) % shots.length;
   const next = shots[index];
   next.hidden = false;
-  label.textContent = next.dataset.title;
+  updateLabel(next.dataset.title, direction);
   play();
-  if (!reduced.matches) next.animate([
-    {opacity: 0, transform: 'translateX(' + direction * 16 + 'px) scale(.97)'},
-    {opacity: 1, transform: 'none'}
-  ], {duration: 320, easing: 'cubic-bezier(.2,.75,.25,1)'});
+  if (reduced.matches) {
+    old.hidden = true;
+    return;
+  }
+  const style = getComputedStyle(old);
+  const from = {transform:style.transform, opacity:style.opacity, filter:style.filter};
+  old.getAnimations().forEach(a => a.cancel());
+  const forward = direction > 0;
+  const near = 'scale(1.055)', far = 'scale(.91)';
+  old.style.zIndex = '1';
+  old.setAttribute('aria-hidden','true');
+  const exit = old.animate([from, {
+    opacity:0, transform:forward ? near : far, filter:'blur(3.75px)'
+  }], {duration:old.dataset.title === 'Optivolt' ? 75 : 125, easing:'ease-out',fill:'forwards'});
+  const finish = () => {
+    if (leaving?.finish !== finish) return;
+    leaving = null;
+    old.hidden = true;
+    old.style.zIndex = '';
+    old.removeAttribute('aria-hidden');
+    exit.cancel();
+  };
+  leaving = {finish};
+  exit.onfinish = finish;
+  next.animate([
+    {transform:forward ? far : near, opacity:1-Number(from.opacity), filter:'blur(5px)', easing:'cubic-bezier(.19,.66,.3,1)'},
+    {opacity:1, offset:.38},
+    {opacity:1, transform:forward ? 'scale(1.009)' : 'scale(.993)', filter:'blur(0px)', offset:.57, easing:'cubic-bezier(.3,0,.25,1)'},
+    {transform:'none', opacity:1, filter:'blur(0px)'}
+  ], {duration:340, easing:'linear'});
 }
+
+let lastWheel = 0, travel = 0, locked = false;
+folder.addEventListener('wheel', event => {
+  if (event.ctrlKey || event.metaKey || !event.deltaY || Math.abs(event.deltaX)>Math.abs(event.deltaY)) return;
+  event.preventDefault();
+  const now = performance.now();
+  const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
+  if (now-lastWheel > 160 || delta*travel < 0) {
+    locked = false;
+    travel = 0;
+  }
+  lastWheel = now;
+  if (locked) return;
+  travel += delta;
+  if (Math.abs(travel) >= 20) {
+    locked = true;
+    step(Math.sign(travel));
+  }
+}, {passive:false});
 
 async function morph(opening) {
   if (folder.classList.contains('leaving')) return;
