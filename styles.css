@@ -279,7 +279,24 @@ body:has(dialog[open]) .magnet { visibility: hidden; }
   .home, .panel { --shot: min(52cqw, 80cqh, calc(100cqh - 124px)); }
 }
 @media(max-width:680px) {
-  #folder { width: calc(100vw - 24px); }
+  #folder {
+    width: calc(100vw - 16px);
+    max-width: none;
+    height: min(82dvh, 155vw);
+  }
+  /* Keep the portrait and caption steady as the artwork changes shape. */
+  .home, .panel { --shot: min(128cqw, calc(100cqh - 124px)); }
+  .media > * { max-width: 96cqw; height: min(57cqw, var(--shot)); }
+  .media > .motion-phone { height: var(--shot); }
+  .media > .jetson-logo { border-radius: min(3.65cqw, calc(var(--shot) * .064)); }
+  .media > .trim-pair, .media > img[data-title="Optivolt"] {
+    height: min(82cqw, var(--shot));
+  }
+  .media > .wallet, .media > .keychain { height: min(112cqw, var(--shot)); }
+  .media > video:not(.wallet) { height: min(79cqw, var(--shot)); }
+  .media > img.trim-icons { width: min(84cqw, 175cqh - 217px); }
+  .controls { bottom: 10px; }
+  .project { padding: 10px 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
   #folder::backdrop { transition: none; }
