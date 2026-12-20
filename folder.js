@@ -1,6 +1,12 @@
 const anchor = document.querySelector('.anchor');
 const magnet = anchor.querySelector('button');
 const folder = document.querySelector('#folder');
+const shellPanel = folder.querySelector('.panel');
+const home = folder.querySelector('.home');
+const portrait = document.querySelector('.portrait');
+const slot = document.createElement('div');
+slot.className = 'portrait';
+slot.style.visibility = 'hidden';
 const viewer = folder.querySelector('.viewer');
 const media = folder.querySelector('.media');
 const shots = [...media.children];
@@ -142,6 +148,8 @@ async function morph(opening) {
   const from = anchor.getBoundingClientRect();
   folder.className = opening ? 'entering' : 'leaving';
   if (opening) {
+    portrait.replaceWith(slot);
+    home.append(portrait);
     folder.showModal();
     aim();
     play();
@@ -155,12 +163,19 @@ async function morph(opening) {
     transform: 'translate('+dx+'px,'+dy+'px) scale('+32/box.width+','+32/box.height+')',
     borderRadius: '50%'
   };
-  const panel = {transform:'none', borderRadius:getComputedStyle(folder).borderRadius};
+  const panel = {transform:'none', borderRadius:getComputedStyle(shellPanel).borderRadius};
   if (opening) folder.className = '';
-  const shell = folder.animate(opening ? [circle,panel] : [panel,circle], opts);
+  const origin = slot.getBoundingClientRect();
+  const target = home.getBoundingClientRect();
+  const atIntro = {transform: 'translateY(' + (origin.top + origin.height/2 - target.top - target.height/2) +
+    'px) scale(' + origin.width/target.width + ')'};
+  const atTop = {transform:'none'};
+  const flight = home.animate(opening ? [atIntro,atTop] : [atTop,atIntro], opts);
+  const shell = shellPanel.animate(opening ? [circle,panel] : [panel,circle], opts);
   const content = viewer.animate({opacity: opening ? [0,1] : [1,0]}, {...opts,
     duration: duration * (opening ? .52 : .23), delay: opening ? duration * .48 : 0});
   await shell.finished;
+  flight.cancel();
   if (opening && folder.classList.contains("leaving")) {
     shell.cancel();
     content.cancel();
@@ -168,6 +183,7 @@ async function morph(opening) {
   }
   if (!opening) {
     media.querySelector('video').pause();
+    slot.replaceWith(portrait);
     folder.close();
     magnet.focus({preventScroll:true});
   }
@@ -176,17 +192,20 @@ async function morph(opening) {
   folder.className = '';
 }
 magnet.onclick = () => morph(true);
-folder.querySelector('.close').onclick = () => morph(false);
+home.onclick = () => morph(false);
 folder.oncancel = e => { e.preventDefault(); morph(false); };
 folder.onclick = e => { if (e.target === folder) morph(false); };
 folder.onkeydown = e => {
   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') step(e.key === 'ArrowRight' ? 1 : -1);
 };
-folder.querySelector('.controls button:first-child').onclick = () => step(-1);
-folder.querySelector('.controls button:last-child').onclick = () => step(1);
 let start;
 media.onpointerdown = e => { start = e.clientX; };
 media.onpointerup = e => {
-  if (start != null && !e.target.controls) step(e.clientX - start > 30 ? -1 : 1);
+  if (start != null && !e.target.controls) {
+    const delta = e.clientX - start;
+    if (Math.abs(delta) > 30) step(delta > 0 ? -1 : 1);
+    else if (e.target === media) morph(false);
+    else step(e.clientX < innerWidth / 2 ? -1 : 1);
+  }
   start = null;
 };

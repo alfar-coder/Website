@@ -34,8 +34,9 @@
       </div>
     </main>
     <dialog id="folder" aria-label="Selected work">
+      <button class="home" aria-label="Return to introduction" autofocus></button>
+      <div class="panel">
       <div class="viewer">
-        <button class="close" aria-label="Close projects" autofocus>×</button>
         <div class="media">
           <img src="assets/work/jetson-site-1023.png" alt="Jetson ONE website" data-title="Jetson">
           <img src="assets/work/optivolt-panels.png" alt="Panel status and energy flow" data-title="Optivolt" hidden>
@@ -43,10 +44,9 @@
           <img src="assets/work/catches-home.png" alt="Catches personal stylist website" data-title="Catches" hidden>
         </div>
         <div class="controls">
-          <button aria-label="Previous project">←</button>
           <span class="project" aria-live="polite"><span>Jetson</span></span>
-          <button aria-label="Next project">→</button>
         </div>
+      </div>
       </div>
     </dialog>
     <script type="module" src="folder.js"></script>
