@@ -8,7 +8,7 @@
     <title>Álfar Smári — Designer</title>
     <link rel="icon" type="image/png" href="Favicon.png">
     <link rel="preload" href="assets/fonts/SuisseIntl-Book.otf" as="font" type="font/otf" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=swipe5">
+    <link rel="stylesheet" href="styles.css?v=portrait6">
     <script type="module" src="assets/portrait/spin.js"></script>
     <!-- Vercel Web Analytics -->
     <script>
@@ -19,19 +19,14 @@
   </head>
   <body>
     <main class="intro">
-      <div class="portrait" aria-hidden="true">
-        <img src="assets/portrait/still.png" width="2048" height="2048" alt="">
-        <canvas width="400" height="400"></canvas>
-      </div>
+      <button class="open-work" type="button" aria-label="Open selected work" aria-haspopup="dialog" aria-controls="folder">
+        <span class="portrait" aria-hidden="true">
+          <img src="assets/portrait/still.png" width="2048" height="2048" alt="">
+          <canvas width="400" height="400"></canvas>
+        </span>
+      </button>
       <h1>Álfar Smári</h1>
       <p>Designer, Co-founder <a href="https://manneskja.com/">Manneskja</a></p>
-      <div class="anchor">
-        <button class="magnet" aria-label="Open selected work" aria-haspopup="dialog" aria-controls="folder">
-          <svg width="96" height="96" viewBox="-48 -48 96 96" aria-hidden="true">
-            <path fill="white" d="M-16 0a16 16 0 1 0 32 0a16 16 0 1 0 -32 0"/>
-          </svg>
-        </button>
-      </div>
     </main>
     <dialog id="folder" autofocus aria-label="Selected work">
       <button class="home" aria-label="Return to introduction"></button>
@@ -71,7 +66,7 @@
       </div>
       </div>
     </dialog>
-    <script type="module" src="folder.js?v=swipe5"></script>
+    <script type="module" src="folder.js?v=portrait6"></script>
     <nav class="contact" aria-label="Contact">
       <a href="https://x.com/alfarsmari">X</a>
       <button class="email" type="button" aria-label="Copy email address">

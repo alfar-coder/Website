@@ -1,70 +1,13 @@
-const anchor = document.querySelector('.anchor');
-const magnet = anchor.querySelector('button');
+const opener = document.querySelector('.open-work');
 const folder = document.querySelector('#folder');
 const shellPanel = folder.querySelector('.panel');
 const home = folder.querySelector('.home');
 const portrait = document.querySelector('.portrait');
-const slot = document.createElement('div');
-slot.className = 'portrait';
-slot.style.visibility = 'hidden';
 const viewer = folder.querySelector('.viewer');
 const media = folder.querySelector('.media');
 const shots = [...media.children];
 const label = folder.querySelector('.project');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-
-// Measure from the stationary anchor so the moving button never feeds back into the spring.
-let x = 0, y = 0, vx = 0, vy = 0, tx = 0, ty = 0, frame, last;
-const skin = magnet.querySelector('path');
-let tipX = 0, tipY = 0;
-function spring(now) {
-  const dt = Math.min((now - last) / 1000, .04);
-  last = now;
-  // The lip tracks the pointer faster than the heavier body.
-  const follow = 1 - Math.exp(-35 * dt);
-  tipX += (tx - tipX) * follow;
-  tipY += (ty - tipY) * follow;
-  const steps = Math.ceil(dt * 120) || 1;
-  const h = dt / steps;
-  for (let i = 0; i < steps; i++) {
-    vx += ((tx - x) * 340 - 23 * vx) * h;
-    vy += ((ty - y) * 340 - 23 * vy) * h;
-    x += vx * h;
-    y += vy * h;
-  }
-  const dx = tipX - x * .55, dy = tipY - y * .55;
-  const pull = Math.min(1, Math.hypot(dx,dy) / 12);
-  const r = 16 - 1.5 * pull;
-  const nose = 16 + 15 * pull;
-  const shoulder = 8.84 + 4 * pull;
-  const lip = 8.84 - 3.5 * pull;
-  skin.setAttribute('transform', 'translate('+x+' '+y+') rotate('+Math.atan2(dy,dx)*180/Math.PI+')');
-  skin.setAttribute('d', `M -16 0
-    C -16 -8.84 -8.84 ${-r} 0 ${-r}
-    C ${shoulder} ${-r} ${nose} ${-lip} ${nose} 0
-    C ${nose} ${lip} ${shoulder} ${r} 0 ${r}
-    C -8.84 ${r} -16 8.84 -16 0 Z`);
-  frame = Math.hypot(tx-x, ty-y, vx, vy, tx-tipX, ty-tipY) > .03 ? requestAnimationFrame(spring) : 0;
-}
-function aim(a = 0, b = 0) {
-  tx = a;
-  ty = b;
-  if (!frame && (x !== tx || y !== ty)) {
-    last = performance.now();
-    frame = requestAnimationFrame(spring);
-  }
-}
-window.addEventListener('pointermove', e => {
-  if (folder.open || e.pointerType === 'touch' || reduced.matches) return aim();
-  const rect = anchor.getBoundingClientRect();
-  const dx = e.clientX - rect.left - rect.width / 2;
-  const dy = e.clientY - rect.top - rect.height / 2;
-  const t = Math.min(1, Math.max(0, (Math.hypot(dx,dy) - 22) / 78));
-  const pull = .48 * (1 - t*t*(3 - 2*t));
-  aim(dx * pull, dy * pull);
-});
-document.documentElement.addEventListener('pointerleave', () => aim());
-window.addEventListener('blur', () => aim());
 
 let index = 0;
 function videoFor(shot) {
@@ -150,27 +93,25 @@ folder.addEventListener('wheel', event => {
 
 async function morph(opening) {
   if (folder.classList.contains('leaving')) return;
-  const from = anchor.getBoundingClientRect();
+  const origin = opener.getBoundingClientRect();
   folder.className = opening ? 'entering' : 'leaving';
   if (opening) {
-    portrait.replaceWith(slot);
     home.append(portrait);
     folder.showModal();
-    aim();
+    folder.focus({preventScroll:true});
     play();
   }
   const box = folder.getBoundingClientRect();
-  const dx = (opening ? x : 0) + from.left + from.width/2 - box.left - box.width/2;
-  const dy = (opening ? y : 0) + from.top + from.height/2 - box.top - box.height/2;
+  const dx = origin.left + origin.width/2 - box.left - box.width/2;
+  const dy = origin.top + origin.height/2 - box.top - box.height/2;
   const duration = reduced.matches ? 0 : opening ? 540 : 370;
   const opts = {duration, easing:'cubic-bezier(.22,.82,.22,1)', fill:'both'};
   const circle = {
-    transform: 'translate('+dx+'px,'+dy+'px) scale('+32/box.width+','+32/box.height+')',
+    transform: 'translate('+dx+'px,'+dy+'px) scale('+origin.width/box.width+','+origin.height/box.height+')',
     borderRadius: '50%'
   };
   const panel = {transform:'none', borderRadius:getComputedStyle(shellPanel).borderRadius};
   if (opening) folder.className = '';
-  const origin = slot.getBoundingClientRect();
   const target = home.getBoundingClientRect();
   const atIntro = {transform: 'translateY(' + (origin.top + origin.height/2 - target.top - target.height/2) +
     'px) scale(' + origin.width/target.width + ')'};
@@ -188,15 +129,15 @@ async function morph(opening) {
   }
   if (!opening) {
     videoFor(shots[index])?.pause();
-    slot.replaceWith(portrait);
+    opener.append(portrait);
     folder.close();
-    magnet.focus({preventScroll:true});
+    opener.focus({preventScroll:true});
   }
   shell.cancel();
   content.cancel();
   folder.className = '';
 }
-magnet.onclick = () => morph(true);
+opener.onclick = () => morph(true);
 home.onclick = () => morph(false);
 folder.oncancel = e => { e.preventDefault(); morph(false); };
 folder.onclick = e => { if (e.target === folder) morph(false); };
