@@ -67,9 +67,14 @@ document.documentElement.addEventListener('pointerleave', () => aim());
 window.addEventListener('blur', () => aim());
 
 let index = 0;
+function videoFor(shot) {
+  return shot.matches('video') ? shot : shot.querySelector('video');
+}
 function play() {
-  const shot = shots[index];
-  if (shot instanceof HTMLVideoElement) shot.play().catch(() => { shot.controls = true; });
+  const video = videoFor(shots[index]);
+  video?.play().catch(error => {
+    if (error.name !== 'AbortError') video.controls = true;
+  });
 }
 function updateLabel(title, direction) {
   const width = label.offsetWidth;
@@ -86,11 +91,11 @@ let leaving;
 function step(direction) {
   leaving?.finish();
   const old = shots[index];
-  if (old instanceof HTMLVideoElement) old.pause();
+  videoFor(old)?.pause();
   index = (index + direction + shots.length) % shots.length;
   const next = shots[index];
   next.hidden = false;
-  updateLabel(next.dataset.title, direction);
+  if (next.dataset.title !== old.dataset.title) updateLabel(next.dataset.title, direction);
   play();
   if (reduced.matches) {
     old.hidden = true;
@@ -105,7 +110,7 @@ function step(direction) {
   old.setAttribute('aria-hidden','true');
   const exit = old.animate([from, {
     opacity:0, transform:forward ? near : far, filter:'blur(3.75px)'
-  }], {duration:old.dataset.title === 'Optivolt' ? 75 : 125, easing:'ease-out',fill:'forwards'});
+  }], {duration:old.matches('.motion-phone, .trim-pair, img[data-title="Optivolt"]') ? 75 : 125, easing:'ease-out',fill:'forwards'});
   const finish = () => {
     if (leaving?.finish !== finish) return;
     leaving = null;
@@ -182,7 +187,7 @@ async function morph(opening) {
     return;
   }
   if (!opening) {
-    media.querySelector('video').pause();
+    videoFor(shots[index])?.pause();
     slot.replaceWith(portrait);
     folder.close();
     magnet.focus({preventScroll:true});

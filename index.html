@@ -8,7 +8,7 @@
     <title>Álfar Smári — Designer</title>
     <link rel="icon" type="image/png" href="Favicon.png">
     <link rel="preload" href="assets/fonts/SuisseIntl-Book.otf" as="font" type="font/otf" crossorigin>
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="styles.css?v=motion2">
     <script type="module" src="assets/portrait/spin.js"></script>
     <!-- Vercel Web Analytics -->
     <script>
@@ -39,9 +39,28 @@
       <div class="viewer">
         <div class="media">
           <img src="assets/work/jetson-site-1023.png" alt="Jetson ONE website" data-title="Jetson">
-          <img src="assets/work/optivolt-panels.png" alt="Panel status and energy flow" data-title="Optivolt" hidden>
+          <div class="grove" data-title="Grove AI" hidden>
+            <video src="assets/work/grove-new-plays.mp4" aria-label="Grove AI New Plays" muted loop playsinline preload="metadata"></video>
+          </div>
+          <img class="trim-icons" src="assets/work/trim-icons.png" alt="Trim wordmark and t app icons" data-title="Trim" hidden>
+          <div class="trim-pair" data-title="Trim" hidden>
+            <div class="motion-phone"><div class="motion-screen"><img src="assets/work/trim-discovery.png" alt="Trim shopping discovery"></div></div>
+            <div class="motion-phone"><div class="motion-screen"><img src="assets/work/trim-orders.png" alt="Trim orders and purchases"></div></div>
+          </div>
           <video src="assets/work/wallet.mp4" aria-label="Manneskja wallet" data-title="Manneskja" preload="metadata" muted loop playsinline hidden></video>
+          <img src="assets/work/keychain.png" alt="Silver Manneskja keychain" data-title="Manneskja" hidden>
+          <div class="motion-phone" data-title="Catches" hidden>
+            <div class="motion-screen"><video src="assets/work/catches-date-night.mp4" aria-label="Catches Date Night" muted loop playsinline preload="metadata"></video></div>
+          </div>
           <img src="assets/work/catches-home.png" alt="Catches personal stylist website" data-title="Catches" hidden>
+          <div class="motion-phone" data-title="Optivolt" hidden>
+            <div class="motion-screen"><video src="assets/work/optivolt-search.mp4" aria-label="Optivolt Hub Search" muted loop playsinline preload="metadata"></video></div>
+          </div>
+          <div class="motion-phone" data-title="Optivolt" hidden>
+            <div class="motion-screen"><video src="assets/work/optivolt-onboarding.mp4" aria-label="Optivolt onboarding" muted loop playsinline preload="metadata"></video></div>
+          </div>
+          <img src="assets/work/optivolt-panels.png" alt="Panel status and energy flow" data-title="Optivolt" hidden>
+          <video src="assets/work/studio-desks-turntable2.mp4" aria-label="Rotating Manneskja studio setup" data-title="Manneskja" preload="metadata" muted loop playsinline hidden></video>
         </div>
         <div class="controls">
           <span class="project" aria-live="polite"><span>Jetson</span></span>
@@ -49,7 +68,7 @@
       </div>
       </div>
     </dialog>
-    <script type="module" src="folder.js"></script>
+    <script type="module" src="folder.js?v=motion2"></script>
     <nav class="contact" aria-label="Contact">
       <a href="https://x.com/alfarsmari">X</a>
       <button class="email" type="button" aria-label="Copy email address">

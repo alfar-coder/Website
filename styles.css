@@ -196,8 +196,48 @@ body:has(dialog[open]) .magnet { visibility: hidden; }
   user-select: none;
   -webkit-user-drag: none;
 }
-.media [data-title="Optivolt"] { scale: calc(1841 / 1811); }
-.media video { border-radius: min(48px, 3.07cqw, 4.67cqh); }
+.media > img[data-title="Optivolt"] { scale: calc(1841 / 1811); }
+.media > .trim-pair {aspect-ratio:2534/2217}
+.trim-pair .motion-phone {
+  position:absolute;top:0;height:100%;aspect-ratio:1350/2716;
+}
+.trim-pair .motion-phone:first-child {left:0}
+.trim-pair .motion-phone:last-child {right:0}
+/* Both Trim cards have a centered 704 × 1530 screen. */
+.trim-pair .motion-screen img {
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  height:calc(1899 / 1538 * 100%);width:auto;max-width:none;
+}
+.media > img.trim-icons {
+  width:min(504px,70cqw,95cqh);height:auto;
+}
+/* Motion's 1350 × 2760 frame has 22 transparent pixels above and below. */
+.media > .motion-phone {aspect-ratio:1350/2716}
+.motion-phone::after {
+  content:"";position:absolute;inset:calc(-22 / 2716 * 100%) 0;
+  background:url("assets/work/iphone-silver.png") center/100% 100% no-repeat;
+}
+/* Extend the screen slightly under the bezel. Keep the original MP4 centered. */
+.motion-screen {
+  position:absolute;inset:calc(38 / 2716 * 100%) calc(63 / 1350 * 100%);
+  overflow:hidden;border-radius:15% / 7%;
+}
+.motion-screen video {
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  height:calc(1080 / 880 * 100%);width:auto;max-width:none;
+}
+/* Grove's 3000 × 1790 app starts at (420, 186) in the 4K video.
+   Inset one source pixel to avoid sampling the white matte. */
+.media > .grove {
+  aspect-ratio:2998/1788;overflow:hidden;
+  border-radius:1.55% / 2.6%;
+}
+.grove video {
+  position:absolute;width:calc(3840 / 2998 * 100%);height:auto;
+  left:calc(-421 / 2998 * 100%);top:calc(-187 / 1788 * 100%);
+}
+.media > video { border-radius: 0; }
+.media img, .media video { -webkit-user-drag: none; }
 .controls {
   position: absolute;
   bottom: 23px;
