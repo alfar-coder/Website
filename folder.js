@@ -206,14 +206,34 @@ folder.onkeydown = e => {
   folder.focus({preventScroll: true});
   step(e.key === 'ArrowRight' ? 1 : -1);
 };
-let start;
-media.onpointerdown = e => { start = e.clientX; };
-media.onpointerup = e => {
-  if (start != null && !e.target.controls) {
-    const delta = e.clientX - start;
-    if (Math.abs(delta) > 30) step(delta > 0 ? -1 : 1);
-    else if (e.target === media) morph(false);
-    else step(e.clientX < innerWidth / 2 ? -1 : 1);
+// Use the dominant axis, and consume the synthetic click after a drag.
+let gesture;
+let swiped = false;
+folder.addEventListener('pointerdown', e => {
+  gesture = null;
+  swiped = false;
+  if (!e.isPrimary || e.button !== 0 || e.target.controls) return;
+  gesture = {id:e.pointerId, x:e.clientX, y:e.clientY};
+  if (media.contains(e.target)) e.target.setPointerCapture(e.pointerId);
+});
+folder.addEventListener('pointercancel', () => { gesture = null; });
+folder.addEventListener('pointerup', e => {
+  if (!gesture || gesture.id !== e.pointerId) return;
+  const dx = e.clientX - gesture.x;
+  const dy = e.clientY - gesture.y;
+  gesture = null;
+  const travel = Math.abs(dy) > Math.abs(dx) ? dy : dx;
+  swiped = Math.abs(travel) > 10;
+  if (Math.abs(travel) >= 30) step(travel < 0 ? 1 : -1);
+});
+folder.addEventListener('click', e => {
+  if (swiped && e.detail) {
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    swiped = false;
   }
-  start = null;
+}, true);
+media.onclick = e => {
+  if (e.target === media) morph(false);
+  else if (!e.target.controls) step(e.clientX < innerWidth / 2 ? -1 : 1);
 };
