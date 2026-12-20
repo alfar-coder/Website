@@ -16,6 +16,7 @@
 }
 
 body, h1, p { margin: 0; }
+body { position: relative; }
 h1 { font: inherit; }
 
 .intro {
@@ -25,7 +26,7 @@ h1 { font: inherit; }
   min-height: 100vh;
   min-height: 100dvh;
   gap: 4px;
-  padding: 24px;
+  padding: 76px 24px;
   text-align: center;
 }
 
@@ -54,15 +55,49 @@ h1 { font: inherit; }
 .portrait.is-rendered img { display: none; }
 .portrait.is-rendered canvas { visibility: visible; }
 
+.contact {
+  position: absolute;
+  inset: auto 0 32px;
+  display: grid;
+  grid-template-columns: 56px 72px 56px;
+  justify-content: center;
+  color: #707070;
+  font-size: 14px;
+  text-align: center;
+}
+
+.contact > * {
+  padding: 12px 0;
+  margin-block: -12px;
+}
+
+.email {
+  display: grid;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.email span { grid-area: 1 / 1; }
+.email [role="status"] { opacity: 0; }
+.email.copied span:first-child { opacity: 0; }
+.email.copied [role="status"] { opacity: 1; color: #000; }
+
 .intro p { color: #999; }
 
-.intro a {
+a {
   color: inherit;
   text-decoration: none;
 }
 
-.intro a:is(:hover, :focus-visible) { color: #000; }
+:is(a, .email):is(:hover, :focus-visible) { color: #000; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .intro a { transition: color 180ms ease-out; }
+  a, .email { transition: color 180ms ease-out; }
+  .email:not(.copied) [role="status"], .email.copied span:first-child { filter: blur(4px); }
+  .email span {
+    transition: opacity 150ms ease-out, filter 150ms ease-out;
+  }
 }

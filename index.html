@@ -26,5 +26,36 @@
       <h1>Álfar Smári</h1>
       <p>Designer, Co-founder <a href="https://manneskja.com/">Manneskja</a></p>
     </main>
+    <nav class="contact" aria-label="Contact">
+      <a href="https://x.com/alfarsmari">X</a>
+      <button class="email" type="button" aria-label="Copy email address">
+        <span>Email</span>
+        <span role="status"></span>
+      </button>
+      <a href="https://www.instagram.com/alfars.is/" aria-label="Instagram">IG</a>
+    </nav>
+    <script>
+      const email = document.querySelector('.email');
+      const feedback = email.querySelector('[role="status"]');
+      const address = 'alfar@manneskja.is';
+      let reset;
+      email.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(address);
+        } catch {
+          window.prompt('Copy email address', address);
+          return;
+        }
+        clearTimeout(reset);
+        feedback.textContent = 'Copied';
+        email.classList.add('copied');
+        reset = setTimeout(() => {
+          email.classList.remove('copied');
+          setTimeout(() => {
+            if (!email.classList.contains('copied')) feedback.textContent = '';
+          }, 180);
+        }, 1600);
+      });
+    </script>
   </body>
 </html>
